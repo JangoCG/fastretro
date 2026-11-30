@@ -19,6 +19,6 @@ class Feedbacks::PublishesController < ApplicationController
     end
 
     def set_feedback
-      @feedback = @retro.feedbacks.find(params[:feedback_id])
+      @feedback = @retro.feedbacks.where(user: Current.user).find(params[:feedback_id])
     end
 end

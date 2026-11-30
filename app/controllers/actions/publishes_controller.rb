@@ -23,6 +23,6 @@ class Actions::PublishesController < ApplicationController
     end
 
     def set_action
-      @action = @retro.actions.find(params[:action_id])
+      @action = @retro.actions.where(user: Current.user).find(params[:action_id])
     end
 end
