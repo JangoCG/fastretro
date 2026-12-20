@@ -1,14 +1,14 @@
 # Shared foundations: Fizzy comparison
 
 Fast Retro runs Rails `8.2.0.alpha` at commit
-`8b06b0eb98315cbbd6d7f526112cd8d909ff787c`, matching both lockfiles in
-Fizzy `4b5c05a84`. The revision is explicit in Gemfile so subsequent bundling
+`439aad5ac9b0af1c24ef0aa0ff05b0d07c9da9a7`, matching both lockfiles in
+Fizzy `a56e6f485`. The revision is explicit in Gemfile so subsequent bundling
 cannot silently move to another alpha. Like Fizzy, application defaults remain
-at `config.load_defaults 8.1`; Ruby stays at 4.0.10.
+at `config.load_defaults 8.1`; Ruby stays at 4.0.10 (including the Hotcell image).
 
-Initial batches referenced Fizzy `aef43ac9c`; later changes use `4b5c05a84`.
-The source mapping below describes the final implementation, including the
-replacement of the former Rails 8.1 compatibility code.
+Initial batches referenced Fizzy `aef43ac9c` and `4b5c05a84`; the latest sync
+targets `a56e6f485` (2026-12-20). The source mapping below describes the final
+implementation, including the replacement of the former Rails 8.1 compatibility code.
 
 ## Security and browser foundations
 
@@ -212,5 +212,31 @@ the conversions. Existing account ownership, authentication and proxy-route
 protections remain in front of representation processing.
 
 [Hotcell source mapping and deployment differences](hotcell.md#fizzy-source-mapping)
-documents the runtime, container and hook references. Fast Retro retains Ruby
-3.4.11, its local registry and bounded tmpfs; builds target its ARM64 server.
+documents the runtime, container and hook references. Fast Retro runs Ruby
+4.0.10 in both app and Hotcell images, retains its local registry and bounded
+tmpfs; builds target its ARM64 server.
+
+## Sync with Fizzy `a56e6f485` (2026-12-20)
+
+Ported from Fizzy `4b5c05a84..a56e6f485`:
+
+| Fast Retro file | Source and adaptation |
+| --- | --- |
+| `app/models/user/email_address_changeable.rb`, `app/mailers/user_mailer.rb`, `test/models/user/email_address_changeable_test.rb` | [fizzy] `#3341` (`71db50e30`); generates the email-change confirmation token in the mailer so it stays out of job arguments and logs. |
+| `lib/rails_ext/action_text_content_unrecognized_attachments.rb`, `test/lib/rails_ext/action_text_content_unrecognized_attachments_test.rb` | [fizzy] `#3298` + `#3357`; preserves unrecognized `<action-text-attachment>` tags as missing attachables and pins Rails bulk lookup. |
+| `config/application.rb`, `lib/sentry_sql_redaction.rb`, `test/integration/content_parameter_logging_test.rb` | [fizzy] `#3337` (`b5033ef0e`); filters user-written content and search query params from request logs and Sentry URL/`Referer` queries. Drops Fizzy-only `login_hint`, `search_records` and `filters` SQL tables. |
+| `Gemfile`, `Gemfile.lock`, `lib/fastretro/hotcell_pdf_previewer.rb`, `config/initializers/hotcell.rb`, `test/lib/fastretro/hotcell_pdf_previewer_test.rb` | [fizzy] `#3357` (`901e6f4e`); Rails `439aad5ac9b0af1c24ef0aa0ff05b0d07c9da9a7` plus the `ActiveStorage::Blob#pdf?` previewer compatibility patch for `activestorage-hotcell-client 0.6.0`. |
+| `hotcell/Dockerfile`, `hotcell/bin/build`, `hotcell/deploy.yml` | [fizzy] `#3320` (`21a55401e`); moves the Hotcell container image to Ruby `4.0.10` and re-pins the built ARM64 tag. |
+| `Gemfile.lock` | Updates shared gems to match or advance past Fizzy `a56e6f485` (`puma 8.2.0`, `solid_queue 1.7.2`, `thruster 0.1.29`, `bootsnap 1.27.0`, `image_processing 2.3.1`, `lexxy 1.0.4`, `aws-sdk-s3 1.249.0`, `public_suffix 7.1.0`, `rubyzip 3.7.1`, `rexml 3.4.9`, `brakeman 8.1.1`, `rubocop 1.93.0`, `selenium-webdriver 4.55.0`). |
+| `config/puma.rb` | [fizzy] `#3327` (`67305bee5`); adds `before_fork { Process.warmup }` and `out_of_band` major GC in non-local environments without suppressing full marks. |
+| `test/application_system_test_case.rb`, `test/system/session_reset_test.rb` | [fizzy] `#3353` (`25d83552b`); clears `127.0.0.1` and `localhost` app-server origins in addition to `@reset_origin` and adds the multi-origin/multi-tab regression test. |
+| `.github/workflows/{ci-checks,test,publish-image}.yml` | Sets `persist-credentials: false` on `actions/checkout@v7`. |
+| `docs/{docker,kamal}-deployment.md` | [fizzy] `e472748ac`; replaces sample `SECRET_KEY_BASE` values with `<the output of bin/rails secret>`. |
+
+Intentionally skipped: Cloudflare `ClientGeoLogging` (`#3324`, requires
+`rails-structured-logging` / `logger.struct` and Loki),
+`lib/rails_ext/jbuilder_dependency_tracker.rb` (no Jbuilder views in `app/`),
+`zizmor` CI job (workflows use version tags for Dependabot rather than commit
+SHAs), `attachable_sgid` API docs (`#3331`), OAuth/MCP/Idempotency-Key,
+MySQL/`Fresh-After`/`uuid_primary_keys.rb`, outbound webhooks/push/`surfguard`,
+service worker tests, and Fizzy domain features.
