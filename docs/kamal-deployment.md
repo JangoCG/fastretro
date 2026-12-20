@@ -49,7 +49,7 @@ Clear (non-secret) variables to configure:
 - `SMTP_AUTHENTICATION`: Authentication method for SMTP (typically `login` or `plain`).
 - `MAILER_FROM_ADDRESS`: The email address that Fast Retro will send emails from. Should be a verified address in your email provider.
 - `MULTI_TENANT`: Set to `true` to allow multiple accounts to sign up (default allows single account only).
-- `SOLID_QUEUE_IN_PUMA`: Set to `true` to run background jobs in the app container.
+- `SOLID_QUEUE_IN_PUMA`: Background jobs run in the app container by default. Set to `false` when you run `bin/jobs` separately. Ignored in SaaS mode, which always needs a separate `bin/jobs` role.
 - `S3_REGION`: The region used by your S3-compatible storage provider.
 - `S3_BUCKET`: The bucket where Active Storage uploads are stored.
 - `S3_ENDPOINT`: The endpoint URL for your S3-compatible storage provider.
@@ -124,10 +124,10 @@ Fast Retro uses SQLite for its database and stores production uploads in S3-comp
 The default configuration runs everything in a single container:
 
 - Web server (Puma)
-- Background jobs (Solid Queue, via `SOLID_QUEUE_IN_PUMA=true`)
+- Background jobs (Solid Queue)
 
 For higher traffic, you can:
 
-1. Increase `WEB_CONCURRENCY` to run more Puma workers
+1. Set `WEB_CONCURRENCY` to control the number of Puma workers (defaults to one per CPU core, one thread each)
 2. Split job processing to a dedicated server by uncommenting the `job` section in `servers`
-3. Set `JOB_CONCURRENCY` to control the number of job worker threads
+3. Set `JOB_CONCURRENCY` to control the number of job worker processes (defaults to one per CPU core)

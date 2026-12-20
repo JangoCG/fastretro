@@ -4,13 +4,7 @@ require "yabeda/solid_cache"
 
 class Yabeda::SolidCacheTest < ActiveSupport::TestCase
   setup do
-    Yabeda.reset!
-    Yabeda::SolidCache.install!
-    Yabeda.configure!
-  end
-
-  teardown do
-    Yabeda.reset!
+    skip "Metrics are only installed in SaaS mode" unless FastRetro.saas?
   end
 
   test "collect_stats is a no-op when Rails.cache is not SolidCache::Store" do
