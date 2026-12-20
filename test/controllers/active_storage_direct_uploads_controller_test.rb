@@ -14,6 +14,25 @@ class ActiveStorageDirectUploadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_not_nil response.parsed_body["signed_id"]
     assert_equal "avatar.png", response.parsed_body["filename"]
+    assert_includes response.parsed_body.dig("direct_upload", "url"), "#{accounts(:one).slug}/rails/active_storage/disk/"
+  end
+
+  test "disk controller responses are cached publicly for five minutes" do
+    blob = ActiveStorage::Blob.create_and_upload!(
+      io: StringIO.new("img"),
+      filename: "cached.png",
+      content_type: "image/png",
+      identify: false
+    )
+
+    get rails_blob_path(blob, script_name: accounts(:one).slug)
+    assert_response :redirect
+    follow_redirect!
+
+    assert_response :success
+    assert_equal "max-age=300, public", response.headers["Cache-Control"]
+  ensure
+    blob&.purge
   end
 
   test "direct uploads accept animated gifs" do

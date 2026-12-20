@@ -38,9 +38,16 @@ Yabeda::FastRetro.install!
 require "yabeda/gvl"
 Yabeda::GVL.install!
 
+require "yabeda/active_support_cache"
+Yabeda::ActiveSupportCache.install!
+
+require "yabeda/solid_cache"
+Yabeda::SolidCache.install!
+
 require_relative "../../lib/middleware/gvl_instrumentation"
 Rails.application.config.middleware.insert_before(Rack::Runtime, Middleware::GvlInstrumentation)
 
 SolidQueue.on_start do
+  Process.warmup
   Yabeda::Prometheus::Exporter.start_metrics_server!
 end

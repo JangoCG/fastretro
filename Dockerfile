@@ -16,7 +16,7 @@ WORKDIR /rails
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 sqlite3 && \
+    apt-get install --no-install-recommends -y ca-certificates curl libjemalloc2 sqlite3 && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
@@ -24,7 +24,7 @@ RUN apt-get update -qq && \
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development" \
+    BUNDLE_WITHOUT="development:test" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
 # Throw-away build stage to reduce size of final image
@@ -36,7 +36,7 @@ RUN apt-get update -qq && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Install application gems
-COPY Gemfile Gemfile.lock vendor ./
+COPY Gemfile Gemfile.lock .ruby-version vendor ./
 
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
@@ -58,6 +58,21 @@ RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
 # Final stage for app image
 FROM base AS runtime
+
+# Image metadata
+ARG OCI_DESCRIPTION
+LABEL org.opencontainers.image.description="${OCI_DESCRIPTION}"
+ARG OCI_SOURCE
+LABEL org.opencontainers.image.source="${OCI_SOURCE}"
+LABEL org.opencontainers.image.licenses="O'Saasy"
+
+# The eMudhra intermediate CAs' private keys leaked in October 2026, and they chain to these two roots.
+# OpenSSL checks no revocation, so Ruby trusts whatever they sign until the roots leave the bundle.
+# ca-certificates is named in an apt-get install above, so a rebuild takes the distro's fixed package
+# rather than the one frozen into the base image. Fail the build if either root is still installed.
+RUN test -e /etc/ssl/certs/ISRG_Root_X1.pem && \
+  test ! -e /etc/ssl/certs/emSign_ECC_Root_CA_-_G3.pem && \
+  test ! -e /etc/ssl/certs/Comodo_AAA_Services_root.pem
 
 # A fresh socket volume inherits ownership from its mount point.
 RUN mkdir -p /run/hotcell/active_storage && chown -R 10001:10001 /run/hotcell
