@@ -25,6 +25,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
 
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: ruby/setup-ruby@v1
         with:

@@ -19,10 +19,16 @@ module CapybaraChromeResetPatch
       raise unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
 
       super("Network.clearBrowserCookies")
-      origin = @reset_origin || Capybara.current_session.server&.base_url
-      if origin && params[:storageTypes].to_s.include?("local_storage")
-        super(cmd, { origin: origin, storageTypes: "local_storage" })
+      if params[:storageTypes].to_s.include?("local_storage")
+        ([ @reset_origin ] + app_server_origins).compact.uniq.each do |origin|
+          super(cmd, { origin: origin, storageTypes: "local_storage" })
+        end
       end
+    end
+
+    def app_server_origins
+      port = Capybara.current_session.server&.port
+      port ? [ "http://127.0.0.1:#{port}", "http://localhost:#{port}" ] : []
     end
 
     def current_origin
