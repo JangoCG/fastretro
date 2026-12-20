@@ -1,4 +1,41 @@
 require "test_helper"
+require "capybara/selenium/driver_specializations/chrome_driver"
+
+# Capybara 3.40.0 clears browser data with Storage.clearDataForOrigin(origin: "*"),
+# which Chrome 158+ rejects with InvalidArgumentError ("* is not a valid URL").
+# Backports teamcapybara/capybara#2868 until a Capybara release includes the fix.
+module CapybaraChromeResetPatch
+  def reset!
+    @reset_origin = current_origin if @browser
+    super
+  ensure
+    @reset_origin = nil
+  end
+
+  private
+    def execute_cdp(cmd, params = {})
+      super
+    rescue Selenium::WebDriver::Error::InvalidArgumentError
+      raise unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+      super("Network.clearBrowserCookies")
+      origin = @reset_origin || Capybara.current_session.server&.base_url
+      if origin && params[:storageTypes].to_s.include?("local_storage")
+        super(cmd, { origin: origin, storageTypes: "local_storage" })
+      end
+    end
+
+    def current_origin
+      origin = Addressable::URI.parse(current_url)&.origin
+      origin if origin&.start_with?("http")
+    rescue Selenium::WebDriver::Error::WebDriverError, Addressable::URI::InvalidURIError
+      nil
+    end
+end
+
+unless Capybara::Selenium::Driver::ChromeDriver.private_method_defined?(:clear_browser_data)
+  Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraChromeResetPatch)
+end
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   browser_options = lambda do |headless: false|
