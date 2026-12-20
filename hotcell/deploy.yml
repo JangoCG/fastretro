@@ -32,7 +32,7 @@ volumes:
 
 accessories:
   hotcell:
-    image: localhost:5555/fastretro-hotcell:0542e5679843
+    image: localhost:5555/fastretro-hotcell:cd5357f4a305
     roles: [ web, jobs ]
     network: none
     volumes:
