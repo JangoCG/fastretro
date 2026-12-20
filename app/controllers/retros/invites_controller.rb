@@ -48,7 +48,7 @@ class Retros::InvitesController < ApplicationController
   def set_join_code
     @join_code = Account::JoinCode.find_by(code: params[:code])
 
-    if @join_code.nil?
+    if @join_code.nil? || !@join_code.account.active?
       redirect_to new_session_path(script_name: nil), alert: t("flash.invalid_invite")
     elsif !@join_code.active?
       redirect_to new_session_path(script_name: nil), alert: t("flash.invite_expired")

@@ -305,6 +305,19 @@ en:
         ends_on: "Your Fast Retro subscription ends on"
         ended_on: "Your Fast Retro subscription ended on"
         next_payment: "Your next payment is <b>%{amount}</b> on"
+      cancellation:
+        heading: "Delete Account"
+        description: "Close your account immediately. All data will be permanently deleted after 30 days."
+        button: "Delete account..."
+        dialog_title: "Delete account"
+        what_happens_next: "What happens next:"
+        closed_immediately_html: "Your <strong>%{name}</strong> account will be closed immediately."
+        users_lose_access: "All users, including you, will lose access."
+        subscription_canceled: "Your subscription will be canceled."
+        permanently_deleted: "All your data will be permanently deleted after 30 days."
+        confirm_checkbox: "I’ve read the above and want to continue"
+        cancel: "Not now"
+        confirm_button: "Delete my account"
 
   # ── Join Codes & Invites ──────────────────────────────────────
   join_codes:
@@ -506,8 +519,7 @@ en:
     auth_failed: "Authentication failed. Please try again."
     retro_limit_reached: "You've reached your plan's retro limit. Please upgrade to continue."
     retro_limit_reached_member: "The account has reached its retro limit. Please contact an account admin."
-    account_not_found: "Retro not found. Either it really does not exist or you are not part of that account"
-    account_deactivated: "Your account access has been deactivated."
+    account_deleted: "Account deleted"
     grouping_only: "Grouping is only available during the grouping phase"
     voting_only: "Voting is only available during the voting phase"
     discussion_only: "Items can only be marked discussed during discussion phase"
@@ -517,7 +529,6 @@ en:
     user_removed: "%{name} has been removed from this account"
     email_already_exists: "You already have a user in this account with that email address"
     email_verified: "Email verified successfully."
-    no_admin_access: "You don't have access to this area."
     no_billing_info: "No billing information found"
     jira_saved: "Jira integration saved."
     jira_updated: "Jira integration updated."

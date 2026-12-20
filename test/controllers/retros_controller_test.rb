@@ -97,38 +97,41 @@ class RetrosControllerTest < ActionDispatch::IntegrationTest
 
   # === CROSS-ACCOUNT ACCESS TESTS ===
 
-  CROSS_ACCOUNT_ALERT = "Retro not found. Either it really does not exist or you are not part of that account"
-
-  test "cross-account access to index redirects with alert" do
+  test "cross-account access to index redirects to session menu" do
     other_account = accounts(:two)
 
     # User one is signed in but tries to access account two's retros
     get "#{account_path_prefix(other_account)}/retros"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
-  test "cross-account access to show redirects with alert" do
+  test "cross-account JSON access returns forbidden" do
+    other_account = accounts(:two)
+
+    get "#{account_path_prefix(other_account)}/retros", as: :json
+
+    assert_response :forbidden
+  end
+
+  test "cross-account access to show redirects to session menu" do
     other_account = accounts(:two)
     other_retro = retros(:other_account_retro)
 
     get "#{account_path_prefix(other_account)}/retros/#{other_retro.id}"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
-  test "cross-account access to new redirects with alert" do
+  test "cross-account access to new redirects to session menu" do
     other_account = accounts(:two)
 
     get "#{account_path_prefix(other_account)}/retros/new"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
-  test "cross-account access to create redirects with alert" do
+  test "cross-account access to create redirects to session menu" do
     other_account = accounts(:two)
 
     assert_no_difference("Retro.count") do
@@ -136,31 +139,28 @@ class RetrosControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
-  test "cross-account access to edit redirects with alert" do
+  test "cross-account access to edit redirects to session menu" do
     other_account = accounts(:two)
     other_retro = retros(:other_account_retro)
 
     get "#{account_path_prefix(other_account)}/retros/#{other_retro.id}/edit"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
-  test "cross-account access to update redirects with alert" do
+  test "cross-account access to update redirects to session menu" do
     other_account = accounts(:two)
     other_retro = retros(:other_account_retro)
 
     patch "#{account_path_prefix(other_account)}/retros/#{other_retro.id}", params: { retro: { name: "Hacked Name" } }
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
     assert_equal "Other Account Retro", other_retro.reload.name, "Retro name should not be changed"
   end
 
-  test "cross-account access to destroy redirects with alert" do
+  test "cross-account access to destroy redirects to session menu" do
     other_account = accounts(:two)
     other_retro = retros(:other_account_retro)
 
@@ -169,7 +169,6 @@ class RetrosControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
   test "user from other account cannot access retros via URL manipulation" do
@@ -180,7 +179,6 @@ class RetrosControllerTest < ActionDispatch::IntegrationTest
     get "#{account_path_prefix(@account)}/retros"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
   test "user from other account cannot view specific retro via URL manipulation" do
@@ -189,7 +187,6 @@ class RetrosControllerTest < ActionDispatch::IntegrationTest
     get "#{account_path_prefix(@account)}/retros/#{@retro.id}"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
   # === RETRO LIMIT TESTS ===

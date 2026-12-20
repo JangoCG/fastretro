@@ -51,4 +51,10 @@
       <%= render "subscription" %>
     </div>
   <% end %>
+
+  <% if Current.user.owner? && Current.account.cancellable? %>
+    <div class="mt-6">
+      <%= render "cancellation" %>
+    </div>
+  <% end %>
 </div>

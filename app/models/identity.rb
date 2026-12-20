@@ -21,6 +21,10 @@ class Identity < ApplicationRecord
     end
   end
 
+  def users_with_active_accounts
+    users.joins(:account).merge(Account.active).includes(:account)
+  end
+
   def close_remote_connections(reconnect: false)
     users.find_each { |user| user.close_remote_connections(reconnect:) }
   end

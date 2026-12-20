@@ -1,8 +1,11 @@
 require "test_helper"
+require "base64"
 
 class ActiveStorageServedContentTypesTest < ActionDispatch::IntegrationTest
+  PNG_BYTES = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=").freeze
+
   setup do
-    @blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("data"), filename: "image.png", content_type: "image/png", identify: false)
+    @blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(PNG_BYTES), filename: "image.png", content_type: "image/png", identify: false)
     @feedback = feedbacks(:one)
     @feedback.update!(content: ActionText::Attachment.from_attachable(@blob).to_html)
     sign_in_as :one

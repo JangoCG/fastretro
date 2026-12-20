@@ -1,13 +1,17 @@
 class Account < ApplicationRecord
+  include Account::Cancellable
+  include Account::Incineratable
   include Account::MultiTenantable
   include Account::Billing
   include Account::Limited
 
   has_one :join_code, class_name: "Account::JoinCode", dependent: :destroy
   has_one :jira_integration, class_name: "Account::JiraIntegration", dependent: :destroy
-  has_many :users, dependent: :destroy
   has_many :retros, dependent: :destroy
+  has_many :users, dependent: :destroy
   has_many :feedbacks, through: :retros
+
+  scope :active, -> { where.missing(:cancellation) }
 
   before_create :assign_external_account_id
   after_create :create_join_code
@@ -31,6 +35,10 @@ class Account < ApplicationRecord
 
   def account
     self
+  end
+
+  def active?
+    !cancelled?
   end
 
   def has_completed_retros_with_actions?

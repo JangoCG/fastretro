@@ -9,8 +9,6 @@ class Account::JoinCodesControllerTest < ActionDispatch::IntegrationTest
     sign_in_as :admin
   end
 
-  CROSS_ACCOUNT_ALERT = "Retro not found. Either it really does not exist or you are not part of that account"
-
   # === NORMAL ACCESS TESTS ===
 
   test "show displays join code" do
@@ -65,37 +63,33 @@ class Account::JoinCodesControllerTest < ActionDispatch::IntegrationTest
 
   # === CROSS-ACCOUNT ACCESS TESTS ===
 
-  test "cross-account access to show redirects with alert" do
+  test "cross-account access to show redirects to session menu" do
     get "#{account_path_prefix(@other_account)}/account/join_code"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
-  test "cross-account access to edit redirects with alert" do
+  test "cross-account access to edit redirects to session menu" do
     get "#{account_path_prefix(@other_account)}/account/join_code/edit"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
-  test "cross-account access to update redirects with alert" do
+  test "cross-account access to update redirects to session menu" do
     original_limit = @other_join_code.usage_limit
 
     patch "#{account_path_prefix(@other_account)}/account/join_code", params: { account_join_code: { usage_limit: 999 } }
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
     assert_equal original_limit, @other_join_code.reload.usage_limit, "Usage limit should not be changed"
   end
 
-  test "cross-account access to destroy redirects with alert" do
+  test "cross-account access to destroy redirects to session menu" do
     original_code = @other_join_code.code
 
     delete "#{account_path_prefix(@other_account)}/account/join_code"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
     assert_equal original_code, @other_join_code.reload.code, "Join code should not be reset"
   end
 
@@ -105,7 +99,6 @@ class Account::JoinCodesControllerTest < ActionDispatch::IntegrationTest
     get "#{account_path_prefix(@account)}/account/join_code"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
   test "user from other account cannot edit join code via URL manipulation" do
@@ -114,7 +107,6 @@ class Account::JoinCodesControllerTest < ActionDispatch::IntegrationTest
     get "#{account_path_prefix(@account)}/account/join_code/edit"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
   end
 
   test "user from other account cannot update join code via URL manipulation" do
@@ -124,7 +116,6 @@ class Account::JoinCodesControllerTest < ActionDispatch::IntegrationTest
     patch "#{account_path_prefix(@account)}/account/join_code", params: { account_join_code: { usage_limit: 999 } }
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
     assert_equal original_limit, @join_code.reload.usage_limit, "Usage limit should not be changed"
   end
 
@@ -135,7 +126,6 @@ class Account::JoinCodesControllerTest < ActionDispatch::IntegrationTest
     delete "#{account_path_prefix(@account)}/account/join_code"
 
     assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal CROSS_ACCOUNT_ALERT, flash[:alert]
     assert_equal original_code, @join_code.reload.code, "Join code should not be reset"
   end
 end

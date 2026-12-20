@@ -4,6 +4,8 @@ module Account::Billing
   included do
     has_one :subscription, class_name: "Account::Subscription", dependent: :destroy
     has_one :billing_waiver, class_name: "Account::BillingWaiver", dependent: :destroy
+
+    set_callback :cancel, :after, :cancel_stripe_subscription
   end
 
   def plan
@@ -28,6 +30,12 @@ module Account::Billing
   end
 
   private
+    def cancel_stripe_subscription
+      if FastRetro.saas? && subscription&.stripe_subscription_id.present? && !subscription.canceled?
+        Account::CancelSubscriptionJob.perform_later(subscription.stripe_subscription_id)
+      end
+    end
+
     def active_subscription
       if comped?
         comped_subscription
