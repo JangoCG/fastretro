@@ -67,7 +67,7 @@ To store your secrets, create the file `.kamal/secrets` and enter the following:
 
 ```ini
 # Rails secrets
-SECRET_KEY_BASE=your-secret-key-base
+SECRET_KEY_BASE=<the output of bin/rails secret>
 RAILS_MASTER_KEY=your-master-key
 
 # SMTP credentials (e.g., AWS SES)

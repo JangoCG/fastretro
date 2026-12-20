@@ -50,12 +50,32 @@ module SentrySqlRedaction
   private
     def filter_request_paths(event)
       if event.respond_to?(:request) && event.request
-        event.request.url = CredentialPathFilter.filter_url(event.request.url) if event.request.url
-        event.request.headers["Referer"] = CredentialPathFilter.filter_url(event.request.headers["Referer"]) if event.request.headers&.[]("Referer")
+        event.request.url = filter_query_of(CredentialPathFilter.filter_url(event.request.url)) if event.request.url
+        event.request.headers["Referer"] = filter_query_of(CredentialPathFilter.filter_url(event.request.headers["Referer"])) if event.request.headers&.[]("Referer")
       end
 
       if event.respond_to?(:transaction) && event.transaction.to_s.start_with?("/")
         event.transaction = CredentialPathFilter.filter_path(event.transaction)
       end
+    end
+
+    def filter_query_of(url)
+      before_fragment, fragment_separator, fragment = url.partition("#")
+      location, query_separator, query = before_fragment.partition("?")
+      return url if query.empty?
+
+      parameter_filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+      filtered_query = URI.decode_www_form(query).map do |key, value|
+        filtered_value = parameter_filter.filter(key => value)[key]
+        if filtered_value == "[FILTERED]"
+          "#{URI.encode_www_form_component(key)}=[FILTERED]"
+        else
+          URI.encode_www_form([ [ key, filtered_value ] ])
+        end
+      end.join("&")
+
+      "#{location}#{query_separator}#{filtered_query}#{fragment_separator}#{fragment}"
+    rescue ArgumentError
+      url
     end
 end

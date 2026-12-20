@@ -49,3 +49,16 @@ end
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
+
+unless Rails.env.local?
+  # Tidy the heap before forking workers for better copy-on-write efficiency.
+  before_fork do
+    Process.warmup
+  end
+
+  # Opportunistically run major GC between requests when the VM signals
+  # it's needed, preferring idle time over mid-request.
+  out_of_band do
+    GC.start if GC.latest_gc_info(:need_major_by)
+  end
+end

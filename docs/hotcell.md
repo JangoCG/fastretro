@@ -1,7 +1,7 @@
 # Attachment processing with Hotcell
 
 Fast Retro uses Rails 8.2 alpha at Fizzy’s pinned revision
-`8b06b0eb98315cbbd6d7f526112cd8d909ff787c`,
+`439aad5ac9b0af1c24ef0aa0ff05b0d07c9da9a7`,
 and Hotcell 0.6.0, matching Fizzy's Hotcell release. Rails configuration defaults stay
 at 8.1, as in Fizzy. The Excel exporter also uses a locked upstream commit because
 the released caxlsx 4.5.0 requires Marcel 1 and Rails 8.2 requires Marcel 2.
@@ -161,9 +161,9 @@ by the variant jobs; transient failures remain retryable.
 
 ## Fizzy source mapping
 
-The implementation follows the local Fizzy checkout at `4b5c05a84` (2026-11-07). Paths and the
+The implementation follows the local Fizzy checkout at `a56e6f485` (2026-12-20). Paths and the
 SaaS namespace are adapted to Fast Retro; registry forwarding and tmpfs remain
-Fast Retro's existing implementation. Ruby stays at 3.4.11 and the image architecture
+Fast Retro's existing implementation. Ruby is at 4.0.10 (matching the app) and the image architecture
 is ARM64 to match the production server. Metrics retain port 9306. The runtime modules match Fizzy after
 namespace adaptation; `Cell.root` additionally permits standalone production
 without Hotcell, since Fast Retro packages SaaS and self-hosting in one application.
@@ -175,9 +175,10 @@ without Hotcell, since Fast Retro packages SaaS and self-hosting in one applicat
 | `[fizzy] saas/config/deploy.yml` | `hotcell/deploy.yml`, private `config/deploy.yml` |
 | `[fizzy] saas/hotcell/{Dockerfile,config.rb,operations/active_storage.rb}` | corresponding files under `hotcell/` |
 | `[fizzy] saas/lib/fizzy/saas/cell.rb` | `lib/fastretro/cell.rb`, registration in `config/application.rb` |
+| `[fizzy] saas/lib/fizzy/saas/hotcell_pdf_previewer.rb` | `lib/fastretro/hotcell_pdf_previewer.rb`, required from `config/initializers/hotcell.rb` |
 | `[fizzy] saas/lib/fizzy/saas/unprocessable_attachments.rb`, `engine.rb` | `lib/fastretro/unprocessable_attachments.rb`, `config/initializers/hotcell.rb` |
 | `[fizzy] saas/test/hotcell-check-test` | `hotcell/test/check-test`, CI invocation in `config/ci.rb` and `.github/workflows/test.yml` |
-| `[fizzy] saas/test/lib/{hotcell_accessory_test,hotcell_image_test}.rb` | corresponding files under `test/lib/` |
+| `[fizzy] saas/test/lib/{hotcell_accessory_test,hotcell_image_test,hotcell_pdf_previewer_test}.rb` | corresponding files under `test/lib/` and `test/lib/fastretro/` |
 
 The updated tests follow [fizzy] `saas/test/integration/unprocessable_representation_test.rb`,
 `saas/test/models/unprocessable_attachment_test.rb`, `saas/test/lib/cell_test.rb` and

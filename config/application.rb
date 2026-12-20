@@ -21,6 +21,13 @@ module Fastretro
       /(?:\A|\.)url\z/
     ]
 
+    # What people write and search for stays out of request logs.
+    config.filter_parameters += [
+      /(?:\A|[.\[])q\]?(?:\[\])?\z/,
+      /(?:\A|[.\[])filter\]?(?:\[\])?\z/,
+      :terms, :title, :description, :body, :content, :name, :email_address, :timezone_name
+    ]
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

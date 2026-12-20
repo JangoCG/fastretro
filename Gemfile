@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Match Fizzy's locked Rails 8.2 alpha revision.
-gem "rails", github: "rails/rails", ref: "8b06b0eb98315cbbd6d7f526112cd8d909ff787c"
+gem "rails", github: "rails/rails", ref: "439aad5ac9b0af1c24ef0aa0ff05b0d07c9da9a7"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use sqlite3 as the database for Active Record

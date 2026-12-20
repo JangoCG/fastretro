@@ -45,7 +45,7 @@ bin/rails secret
 Once you have one, set it in the `SECRET_KEY_BASE` environment variable:
 
 ```sh
-docker run --environment SECRET_KEY_BASE=abcdefabcdef ...
+docker run --environment SECRET_KEY_BASE=<the output of bin/rails secret> ...
 ```
 
 #### Public URL and file storage
@@ -155,7 +155,7 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      - SECRET_KEY_BASE=your-secret-key-base
+      - SECRET_KEY_BASE=<the output of bin/rails secret>
       - MAILER_FROM_ADDRESS=retro@example.com
       - SMTP_ADDRESS=email-smtp.eu-central-1.amazonaws.com
       - SMTP_AUTHENTICATION=login
