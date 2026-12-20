@@ -2,6 +2,7 @@
 
 ActiveSupport.on_load(:active_job) do
   self.enqueue_after_transaction_commit = true
+  include JobMemory
 end
 
 Rails.application.config.after_initialize do

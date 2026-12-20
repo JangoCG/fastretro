@@ -33,7 +33,7 @@ class HotcellControllerTest < ActionDispatch::IntegrationTest
 
     untenanted { get "/hotcellz/test" }
 
-    assert_redirected_to session_menu_url(script_name: nil)
+    assert_response :forbidden
   end
 
   test "staff can inspect both sockets" do

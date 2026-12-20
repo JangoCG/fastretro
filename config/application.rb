@@ -17,7 +17,8 @@ module Fastretro
 
     # Active Record copies these filters when it loads, before our framework extensions.
     config.filter_parameters += [
-      *%i[ passw email secret token _key crypt salt certificate otp ssn cvv cvc code signature ],
+      *%i[ passw email secret token _key crypt salt certificate otp ssn cvv cvc signature ],
+      /(?:\A|\.)code\z/i,
       /(?:\A|\.)url\z/
     ]
 
@@ -56,6 +57,11 @@ module Fastretro
     config.i18n.available_locales = [ :en, :de ]
     config.i18n.default_locale = :en
     config.i18n.fallbacks = true
+
+    config.action_pack.passkey.draw_routes = false
+    config.action_pack.passkey.challenge_url = -> { my_passkey_challenge_path(script_name: "") }
+
+    config.mission_control.jobs.http_basic_auth_enabled = false
 
     initializer "fastretro.hotcell", before: "active_storage.configs" do |app|
       FastRetro::Cell.register!

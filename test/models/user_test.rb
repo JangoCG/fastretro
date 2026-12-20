@@ -3,6 +3,14 @@ require "test_helper"
 class UserTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
 
+  test "requires a name" do
+    user = users(:one)
+    user.name = ""
+
+    assert_not user.valid?
+    assert user.errors[:name].any?
+  end
+
   test "active scope returns active users" do
     user = users(:one)
     assert user.active?

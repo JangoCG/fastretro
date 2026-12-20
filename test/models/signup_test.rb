@@ -65,4 +65,10 @@ class SignupTest < ActiveSupport::TestCase
       assert_nil signup.user
     end
   end
+
+  test "validates full_name maximum length on completion" do
+    signup = Signup.new(full_name: "a" * 241, identity: identities(:admin))
+    assert_not signup.valid?(:completion)
+    assert signup.errors[:full_name].any?
+  end
 end

@@ -1,8 +1,6 @@
 require "test_helper"
 
 class Admin::StatsControllerTest < ActionDispatch::IntegrationTest
-  ACCESS_DENIED_ALERT = "You don't have access to this area."
-
   test "staff member can access admin stats" do
     sign_in_as :staff
 
@@ -33,8 +31,7 @@ class Admin::StatsControllerTest < ActionDispatch::IntegrationTest
       get admin_stats_path
     end
 
-    assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal ACCESS_DENIED_ALERT, flash[:alert]
+    assert_response :forbidden
   end
 
   test "unauthenticated user cannot access admin stats" do
@@ -53,7 +50,6 @@ class Admin::StatsControllerTest < ActionDispatch::IntegrationTest
       get admin_stats_path
     end
 
-    assert_redirected_to session_menu_url(script_name: nil)
-    assert_equal ACCESS_DENIED_ALERT, flash[:alert]
+    assert_response :forbidden
   end
 end

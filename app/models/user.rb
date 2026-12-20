@@ -5,6 +5,8 @@ class User < ApplicationRecord
   belongs_to :account
   belongs_to :identity, optional: true
 
+  validates :name, presence: true
+
   scope :alphabetically, -> { order(:name) }
 
   def deactivate

@@ -1,8 +1,11 @@
 require "test_helper"
+require "base64"
 
 class ActiveStorage::AttachmentPurgeTest < ActiveSupport::TestCase
+  PNG_BYTES = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=").freeze
+
   setup do
-    @blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("image"), filename: "image.png", content_type: "image/png", identify: false)
+    @blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(PNG_BYTES), filename: "image.png", content_type: "image/png", identify: false)
     @html = ActionText::Attachment.from_attachable(@blob).to_html
     feedbacks(:one).update!(content: @html)
   end
@@ -24,7 +27,7 @@ class ActiveStorage::AttachmentPurgeTest < ActiveSupport::TestCase
       end
     end
     assert feedbacks(:one).reload.updated_at > updated_at
-    assert_equal "image", @blob.download
+    assert_equal PNG_BYTES, @blob.download
     assert last.reload
 
     assert_enqueued_jobs 1, only: ActiveStorage::PurgeJob do
@@ -40,7 +43,7 @@ class ActiveStorage::AttachmentPurgeTest < ActiveSupport::TestCase
     assert_no_enqueued_jobs only: ActiveStorage::PurgeJob do
       feedbacks(:one).update!(content: "Image removed")
     end
-    assert_equal "image", @blob.download
+    assert_equal PNG_BYTES, @blob.download
     assert_enqueued_jobs 1, only: ActiveStorage::PurgeJob do
       feedbacks(:two).update!(content: "Image removed")
     end
@@ -54,7 +57,7 @@ class ActiveStorage::AttachmentPurgeTest < ActiveSupport::TestCase
     assert_no_enqueued_jobs only: ActiveStorage::PurgeJob do
       feedbacks(:one).rich_text_content.embeds.sole.purge
     end
-    assert_equal "image", @blob.download
+    assert_equal PNG_BYTES, @blob.download
     feedbacks(:two).rich_text_content.embeds.sole.purge
     assert_not ActiveStorage::Blob.exists?(@blob.id)
     assert_not @blob.service.exist?(@blob.key)
