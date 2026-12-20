@@ -1,0 +1,67 @@
+<% if Current.user.owner? && Current.account.cancellable? %>
+  <section id="account-cancellation" class="border-[3px] border-red-700 bg-[#F8F5EC] shadow-[6px_6px_0px_0px_rgba(185,28,28,0.8)]">
+    <div class="px-6 py-4 border-b-[3px] border-red-700 bg-white">
+      <h2 class="text-lg font-black text-red-700 uppercase tracking-wider"><%= t("account.settings.cancellation.heading") %></h2>
+    </div>
+
+    <div class="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <p class="text-sm text-zinc-700"><%= t("account.settings.cancellation.description") %></p>
+
+      <div data-controller="dialog toggle-enable" data-dialog-modal-value="true">
+        <button type="button"
+                class="px-4 py-2 bg-red-700 text-white border-[2px] border-zinc-900 font-bold uppercase tracking-wider text-xs hover:bg-red-800 transition-colors shadow-[3px_3px_0px_0px_rgba(20,20,23,1)] whitespace-nowrap"
+                data-action="dialog#open">
+          <%= t("account.settings.cancellation.button") %>
+        </button>
+
+        <dialog class="p-0 bg-transparent backdrop:bg-zinc-900/60 max-w-lg w-[calc(100%-2rem)]"
+                data-dialog-target="dialog"
+                data-action="close->toggle-enable#reset">
+          <div class="bg-[#F8F5EC] border-[3px] border-zinc-900 shadow-[8px_8px_0px_0px_rgba(20,20,23,0.9)]">
+            <div class="px-6 py-4 border-b-[3px] border-zinc-900 bg-white">
+              <h2 class="text-lg font-black text-red-700 uppercase tracking-wider"><%= t("account.settings.cancellation.dialog_title") %></h2>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div>
+                <h3 class="text-sm font-black text-zinc-900 uppercase tracking-wider mb-2"><%= t("account.settings.cancellation.what_happens_next") %></h3>
+                <ul class="list-disc list-inside space-y-1 text-sm text-zinc-800">
+                  <li><%= t("account.settings.cancellation.closed_immediately_html", name: Current.account.name) %></li>
+                  <li><%= t("account.settings.cancellation.users_lose_access") %></li>
+                  <% if Current.account.subscribed? && Current.account.subscription.active? %>
+                    <li><%= t("account.settings.cancellation.subscription_canceled") %></li>
+                  <% end %>
+                  <li><%= t("account.settings.cancellation.permanently_deleted") %></li>
+                </ul>
+              </div>
+
+              <label class="flex items-start gap-3 text-sm text-zinc-800 cursor-pointer">
+                <input type="checkbox"
+                       class="mt-0.5 h-4 w-4 accent-red-700 border-2 border-zinc-900"
+                       data-toggle-enable-target="checkbox"
+                       data-action="change->toggle-enable#toggle">
+                <span><%= t("account.settings.cancellation.confirm_checkbox") %></span>
+              </label>
+
+              <div class="flex flex-wrap justify-end gap-3 pt-2">
+                <button type="button"
+                        class="px-4 py-2 bg-white text-zinc-900 border-[2px] border-zinc-900 font-bold uppercase tracking-wider text-xs hover:bg-zinc-100 transition-colors"
+                        autofocus
+                        data-action="dialog#close">
+                  <%= t("account.settings.cancellation.cancel") %>
+                </button>
+                <%= button_to t("account.settings.cancellation.confirm_button"),
+                    account_cancellation_path,
+                    method: :post,
+                    class: "px-4 py-2 bg-red-700 text-white border-[2px] border-zinc-900 font-bold uppercase tracking-wider text-xs hover:bg-red-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+                    disabled: true,
+                    form: { data: { action: "submit->dialog#close", turbo: false } },
+                    data: { toggle_enable_target: "element" } %>
+              </div>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </section>
+<% end %>

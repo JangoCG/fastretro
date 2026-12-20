@@ -10,12 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_07_121000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_20_154000) do
   create_table "account_billing_waivers", force: :cascade do |t|
     t.integer "account_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_account_billing_waivers_on_account_id", unique: true
+  end
+
+  create_table "account_cancellations", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "initiated_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_account_cancellations_on_account_id", unique: true
+    t.index ["initiated_by_id"], name: "index_account_cancellations_on_initiated_by_id"
   end
 
   create_table "account_external_id_sequences", force: :cascade do |t|
@@ -254,6 +263,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_121000) do
   end
 
   add_foreign_key "account_billing_waivers", "accounts"
+  add_foreign_key "account_cancellations", "accounts"
+  add_foreign_key "account_cancellations", "users", column: "initiated_by_id"
   add_foreign_key "account_jira_integrations", "accounts"
   add_foreign_key "account_join_codes", "accounts"
   add_foreign_key "account_subscriptions", "accounts"

@@ -27,10 +27,11 @@ module Authorization
     end
 
     def ensure_can_access_account
-      if Current.user.blank?
-        redirect_to session_menu_url(script_name: nil), alert: t("flash.account_not_found")
-      elsif !Current.user.active?
-        redirect_to session_menu_url(script_name: nil), alert: t("flash.account_deactivated")
+      unless Current.account.active? && Current.user&.active?
+        respond_to do |format|
+          format.html { redirect_to session_menu_path(script_name: nil) }
+          format.json { head :forbidden }
+        end
       end
     end
 

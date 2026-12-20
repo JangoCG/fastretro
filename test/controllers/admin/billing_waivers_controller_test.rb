@@ -51,7 +51,7 @@ class Admin::BillingWaiversControllerTest < ActionDispatch::IntegrationTest
       post admin_account_billing_waiver_path(account.external_account_id)
     end
 
-    assert_redirected_to session_menu_url(script_name: nil)
+    assert_response :forbidden
     assert_not account.reload.comped?
   end
 
@@ -64,7 +64,7 @@ class Admin::BillingWaiversControllerTest < ActionDispatch::IntegrationTest
       delete admin_account_billing_waiver_path(account.external_account_id)
     end
 
-    assert_redirected_to session_menu_url(script_name: nil)
+    assert_response :forbidden
     assert account.reload.comped?
   end
 end

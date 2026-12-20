@@ -93,6 +93,10 @@ gem "caxlsx", github: "caxlsx/caxlsx", ref: "ef607a93dcedb37f2704e8e549bc59b62f6
 # HTTP client for external integrations (Jira, etc.)
 gem "faraday", "~> 2.0"
 
+# Operations
+gem "autotuner"
+gem "mission_control-jobs"
+
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

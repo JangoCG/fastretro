@@ -44,6 +44,8 @@ unless Capybara::Selenium::Driver::ChromeDriver.private_method_defined?(:clear_b
 end
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  include TrustedTypesViolationsTestHelper
+
   browser_options = lambda do |headless: false|
     Selenium::WebDriver::Chrome::Options.new.tap do |opts|
       opts.add_argument("--window-size=1200,800")

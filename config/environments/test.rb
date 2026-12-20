@@ -61,7 +61,15 @@ Rails.application.configure do
   # Tests that need cable connections wait explicitly via wait_for_cable_connection.
   config.turbo.test_connect_after_actions = []
 
+  # Load test helpers
+  config.autoload_paths += %w[ test/test_helpers ]
+
+  # Enable multi-tenant mode for tests
   config.x.multi_tenant.enabled = true
+
+  # Serve the Trusted Types report-only policy so system tests can inventory
+  # the DOM sinks that would violate it. See TrustedTypesViolationsTestHelper.
+  config.x.content_security_policy.trusted_types_sample_rate = 1
 
   # Active Record Encryption keys for testing (not used in production)
   config.active_record.encryption.primary_key = "test-primary-key-that-is-long-enough"

@@ -20,7 +20,7 @@ class Admin::AccountsControllerTest < ActionDispatch::IntegrationTest
       get edit_admin_account_path(accounts(:one).external_account_id)
     end
 
-    assert_redirected_to session_menu_url(script_name: nil)
+    assert_response :forbidden
   end
 
   test "unauthenticated user cannot access account edit page" do

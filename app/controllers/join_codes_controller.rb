@@ -46,7 +46,7 @@ class JoinCodesController < ApplicationController
     end
 
     def ensure_join_code_is_valid
-      if @join_code.nil?
+      if @join_code.nil? || !@join_code.account.active?
         head :not_found
       elsif !@join_code.active?
         render :inactive, status: :gone

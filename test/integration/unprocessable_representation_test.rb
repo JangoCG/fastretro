@@ -1,9 +1,12 @@
 require "test_helper"
+require "base64"
 
 class UnprocessableRepresentationTest < ActionDispatch::IntegrationTest
+  PNG_BYTES = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=").freeze
+
   setup do
     retros(:one).update!(phase: :grouping)
-    @blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("not an image"), filename: "image.png", content_type: "image/png", identify: false)
+    @blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(PNG_BYTES), filename: "image.png", content_type: "image/png", identify: false)
     feedbacks(:one).update!(content: ActionText::Attachment.from_attachable(@blob).to_html)
     sign_in_as :one
   end

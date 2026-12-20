@@ -305,6 +305,19 @@ de:
         ends_on: "Dein Fast Retro-Abonnement endet am"
         ended_on: "Dein Fast Retro-Abonnement endete am"
         next_payment: "Deine nächste Zahlung beträgt <b>%{amount}</b> am"
+      cancellation:
+        heading: "Konto löschen"
+        description: "Schließe dein Konto sofort. Alle Daten werden nach 30 Tagen endgültig gelöscht."
+        button: "Konto löschen..."
+        dialog_title: "Konto löschen"
+        what_happens_next: "Was als Nächstes passiert:"
+        closed_immediately_html: "Dein Konto <strong>%{name}</strong> wird sofort geschlossen."
+        users_lose_access: "Alle Nutzer, einschließlich dir, verlieren den Zugang."
+        subscription_canceled: "Dein Abonnement wird gekündigt."
+        permanently_deleted: "Alle deine Daten werden nach 30 Tagen endgültig gelöscht."
+        confirm_checkbox: "Ich habe die Hinweise gelesen und möchte fortfahren"
+        cancel: "Nicht jetzt"
+        confirm_button: "Mein Konto löschen"
 
   # ── Join Codes & Invites ──────────────────────────────────────
   join_codes:
@@ -506,8 +519,7 @@ de:
     auth_failed: "Authentifizierung fehlgeschlagen. Bitte versuche es erneut."
     retro_limit_reached: "Du hast das Retro-Limit deines Tarifs erreicht. Bitte upgrade, um fortzufahren."
     retro_limit_reached_member: "Das Konto hat sein Retro-Limit erreicht. Bitte kontaktiere einen Account-Admin."
-    account_not_found: "Retro nicht gefunden. Entweder existiert es wirklich nicht oder du bist nicht Teil dieses Kontos"
-    account_deactivated: "Dein Kontozugang wurde deaktiviert."
+    account_deleted: "Konto gelöscht"
     grouping_only: "Gruppierung ist nur in der Gruppierungsphase verfügbar"
     voting_only: "Abstimmung ist nur in der Abstimmungsphase verfügbar"
     discussion_only: "Punkte können nur in der Diskussionsphase als besprochen markiert werden"
@@ -517,7 +529,6 @@ de:
     user_removed: "%{name} wurde aus diesem Konto entfernt"
     email_already_exists: "Es gibt bereits einen Nutzer mit dieser E-Mail-Adresse in diesem Konto"
     email_verified: "E-Mail erfolgreich verifiziert."
-    no_admin_access: "Du hast keinen Zugriff auf diesen Bereich."
     no_billing_info: "Keine Abrechnungsinformationen gefunden"
     jira_saved: "Jira-Integration gespeichert."
     jira_updated: "Jira-Integration aktualisiert."

@@ -2,7 +2,7 @@
   <% if blob.content_type == "image/gif" %>
     <%= image_tag rails_blob_path(blob), alt: blob.filename.to_s %>
   <% elsif blob.representable? %>
-    <%= image_tag rails_representation_path(blob.representation(resize_to_limit: local_assigns[:in_gallery] ? [ 800, 600 ] : [ 1024, 768 ])), alt: blob.filename.to_s %>
+    <%= image_tag rails_representation_path(blob.representation(Attachments::VARIANTS[local_assigns[:in_gallery] ? :small : :large])), alt: blob.filename.to_s %>
   <% end %>
 
   <figcaption class="attachment__caption">

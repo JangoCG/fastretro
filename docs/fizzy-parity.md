@@ -240,3 +240,43 @@ Intentionally skipped: Cloudflare `ClientGeoLogging` (`#3324`, requires
 SHAs), `attachable_sgid` API docs (`#3331`), OAuth/MCP/Idempotency-Key,
 MySQL/`Fresh-After`/`uuid_primary_keys.rb`, outbound webhooks/push/`surfguard`,
 service worker tests, and Fizzy domain features.
+
+## Backend and architecture parity (2026-12-20)
+
+Aligned remaining backend, runtime, Docker, observability, and account-lifecycle
+foundations with Fizzy `a56e6f485`:
+
+- **Security, Cloudflare & Docker**: `Account::JoinCode#redeem_if` race-condition
+  guard and `cap_usage_limit` on `reset`; `TrackTrueClientIp` middleware
+  (`CF-Connecting-IP` only, because Cloudflare passes a client-sent
+  `True-Client-IP` through outside Enterprise; `Forwarded` stripping; active in
+  SaaS or when `TRUST_CLOUDFLARE_CLIENT_IP=true`); `Dockerfile`
+  `ca-certificates` refresh + eMudhra root CA check, `BUNDLE_WITHOUT="development:test"`,
+  `.ruby-version`, and OCI labels (`O'Saasy`); `ApplicationController::RENDERING_VERSION`.
+- **Active Storage & ActionText**: `ActiveStorageControllerExtensions`
+  (`script_name`), `ActiveStorageDirectUploadsControllerExtensions`,
+  `ActiveStorage::DiskController#show` 5-minute public caching, 48-hour direct
+  upload URL expiry, `Attachments::VARIANTS` with `process: :immediately` on
+  `ActionText::RichText#embeds`, `AutoLinkScrubber`, and `HtmlHelper#format_html`.
+- **Observability & ops**: `Yabeda::SolidQueue` `SolidQueue.supervisor?` guard,
+  `Process.warmup` in `SolidQueue.on_start`, `Yabeda::SolidCache`,
+  `Yabeda::ActiveSupportCache`, `autotuner`, `mission_control-jobs` mounted at
+  `/admin/jobs` behind `AdminController`, `JobMemory` / `Memory::Stats`, and
+  `TrustedTypesViolationsTestHelper` for system tests.
+- **Configs & Rails 8.2 cleanups**: `config/puma.rb` (CPU workers, 1 thread per
+  worker, default Solid Queue in non-local OSS), `config/cache.yml`,
+  `config/queue.yml`, `config/cable.yml` (`solid_cable` in dev, `test` adapter
+  in test), `config/database.yml` (dev `cable` DB), `config/environments/production.rb`
+  (`reading: :queue`), `config/recurring.yml` (`incineration` + env anchors),
+  narrowed `filter_parameters` `code` regex, passkey config in
+  `config/application.rb`, `MagicLink::Code` on `SecureRandom.base32`,
+  `Account::MultiTenantable` + `config/initializers/multi_tenant.rb`,
+  `Signup#full_name` max length (240), `User#name` presence, and
+  `AdminController` inheriting `head :forbidden`.
+- **Account cancellation & incineration**: `account_cancellations` migration,
+  `Account::Cancellation`, `Account::Cancellable`, `Account::Incineratable`,
+  `Account::IncinerateDueJob`, `Account::CancelSubscriptionJob` (Stripe hook in
+  SaaS), `AccountMailer`, `Account::CancellationsController`, `Authorization`
+  HTML redirect / JSON `403`, cancelled-account filtering on menus/join/invites,
+  and the owner-only settings dialog (`toggle_enable_controller.js`).
+  `Account::Export` / `User::DataExport` were intentionally excluded per user request.

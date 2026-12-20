@@ -54,6 +54,7 @@ Rails.application.routes.draw do
 
   # Account settings
   namespace :account do
+    resource :cancellation, only: :create
     resource :join_code, only: %i[ show edit update destroy ]
     resource :settings, only: %i[ show update ]
     resource :subscription, only: %i[ show create ]
@@ -147,6 +148,7 @@ Rails.application.routes.draw do
 
   # Admin
   namespace :admin do
+    mount MissionControl::Jobs::Engine, at: "/jobs"
     resource :stats, only: :show
     resource :test_exception, only: :create
     resources :accounts, only: :edit do

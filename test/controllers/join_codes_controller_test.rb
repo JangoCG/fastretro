@@ -27,6 +27,14 @@ class JoinCodesControllerTest < ActionDispatch::IntegrationTest
     assert_response :gone
   end
 
+  test "new for a cancelled account returns not found" do
+    @account.cancel(initiated_by: users(:one))
+
+    get join_path(code: @join_code.code, script_name: @account.slug)
+
+    assert_response :not_found
+  end
+
   test "create" do
     assert_difference -> { Identity.count }, 1 do
       assert_difference -> { User.count }, 1 do

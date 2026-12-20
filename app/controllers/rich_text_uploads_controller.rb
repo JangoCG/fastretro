@@ -1,5 +1,5 @@
 class RichTextUploadsController < ApplicationController
-  include ActiveStorage::SetCurrent
+  include ActiveStorageControllerExtensions
 
   def create
     blob = ActiveStorage::Blob.create_before_direct_upload!(**blob_params)

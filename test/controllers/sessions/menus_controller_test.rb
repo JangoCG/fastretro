@@ -47,4 +47,23 @@ class Sessions::MenusControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
   end
+
+  test "show excludes cancelled accounts" do
+    sign_in_as @identity
+
+    Current.without_account do
+      @identity.users.delete_all
+      active_account = Account.create!(external_account_id: 9999994, name: "Active Account")
+      cancelled_account = Account.create!(external_account_id: 9999995, name: "Cancelled Account")
+      @identity.users.create!(account: active_account, name: "Admin")
+      cancelled_user = @identity.users.create!(account: cancelled_account, name: "Admin")
+      cancelled_account.cancel(initiated_by: cancelled_user)
+    end
+
+    untenanted do
+      get session_menu_url
+    end
+
+    assert_redirected_to root_url(script_name: "/9999994")
+  end
 end

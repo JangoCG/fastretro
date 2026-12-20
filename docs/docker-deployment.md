@@ -140,7 +140,7 @@ If you do want to allow multiple accounts to be created in your instance, set `M
 
 Fast Retro uses Solid Queue for background job processing. By default, jobs run in the same process as the web server. You can control this with:
 
-- `SOLID_QUEUE_IN_PUMA` - set to `true` to run background jobs in the app container (recommended for simple deployments)
+- `SOLID_QUEUE_IN_PUMA` - jobs run in the app container by default; set to `false` when you run `bin/jobs` separately
 
 ## Example
 

@@ -1,16 +1,17 @@
-default: &default
+default_options: &default_options
   store_options:
     # Cap age of oldest cache entry to fulfill retention policies
-    # max_age: <%= 60.days.to_i %>
+    max_age: <%= 60.days.to_i %>
     max_size: <%= 256.megabytes %>
-    namespace: <%= Rails.env %>
+    namespace: <%= "#{Rails.env}#{"-#{ENV["CACHE_NAMESPACE"]}" if ENV["CACHE_NAMESPACE"]}" %>
 
-development:
-  <<: *default
-
-test:
-  <<: *default
-
-production:
+default_connection: &default_connection
   database: cache
-  <<: *default
+
+default: &default
+  <<: *default_connection
+  <<: *default_options
+
+development: *default
+test: *default_options
+production: *default
