@@ -18,6 +18,33 @@ class SentrySqlRedactionTest < ActiveSupport::TestCase
     assert_includes configuration.before_send.call(event, {}).to_h.to_json, "No route matches /my/webhooks"
   end
 
+  test "request URL and Referer filter credential paths and sensitive query parameters" do
+    configuration = Sentry::Configuration.new
+    SentrySqlRedaction.install(configuration)
+    event = Sentry::ErrorEvent.new(configuration: configuration)
+    event.rack_env = Rack::MockRequest.env_for(
+      "https://retro.example/session/transfers/made-up-transfer",
+      "HTTP_REFERER" => "https://retro.example/join/made-up-code?email_address=person@example.com&page=3#top"
+    )
+    event.request.url = "https://retro.example/session/transfers/made-up-transfer?q=secret-search&search%5Bq%5D=nested-search&page=2"
+    filtered = configuration.before_send.call(event, {})
+    url = filtered.request.url
+    referer = filtered.request.headers["Referer"]
+
+    assert_includes url, "/session/transfers/[FILTERED]?"
+    assert_not_includes url, "made-up-transfer"
+    assert_not_includes url, "secret-search"
+    assert_not_includes url, "nested-search"
+    assert_includes url, "q=[FILTERED]"
+    assert_includes url, "page=2"
+
+    assert_includes referer, "/join/[FILTERED]?"
+    assert_not_includes referer, "made-up-code"
+    assert_not_includes referer, "person@example.com"
+    assert_includes referer, "email_address=[FILTERED]"
+    assert_includes referer, "page=3#top"
+  end
+
   test "SQL breadcrumb and transaction backstops redact literals while preserving other diagnostics" do
     configuration = Sentry::Configuration.new
     SentrySqlRedaction.install(configuration)
