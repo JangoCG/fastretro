@@ -8,6 +8,13 @@ module Account::Billing
     set_callback :cancel, :after, :cancel_stripe_subscription
   end
 
+  def sync_stripe_subscription(attributes)
+    with_lock do
+      subscription.update!(attributes)
+      cancel_stripe_subscription if subscription.saved_change_to_stripe_subscription_id? && cancelled?
+    end
+  end
+
   def plan
     active_subscription&.plan || Plan.free
   end

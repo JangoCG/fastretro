@@ -58,7 +58,7 @@ class Stripe::WebhooksController < ApplicationController
         yield subscription_properties if block_given?
         subscription_properties[:stripe_subscription_id] = nil if stripe_subscription.status == "canceled"
 
-        subscription.update!(subscription_properties)
+        subscription.account.sync_stripe_subscription(subscription_properties)
       end
     end
 
