@@ -15,6 +15,16 @@ class Account::CancelSubscriptionJobTest < ActiveJob::TestCase
     end
   end
 
+  test "retries when Stripe is temporarily unavailable" do
+    [ Stripe::APIConnectionError, Stripe::RateLimitError, Stripe::APIError ].each do |error|
+      Stripe::Subscription.stubs(:cancel).raises(error.new("Try again"))
+
+      assert_enqueued_with(job: Account::CancelSubscriptionJob, args: [ "sub_123" ]) do
+        Account::CancelSubscriptionJob.perform_now("sub_123")
+      end
+    end
+  end
+
   test "surfaces other Stripe errors so the customer isn't billed silently" do
     Stripe::Subscription.expects(:cancel).with("sub_123").raises(Stripe::InvalidRequestError.new("Invalid request", "id"))
 

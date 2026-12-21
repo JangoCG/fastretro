@@ -225,6 +225,7 @@ class Retro < ApplicationRecord
 
   def self.due_for_retention_reminder
     completed_with_actions
+      .where(account: Account.active)
       .where(retention_reminder_sent_at: nil)
       .where("NOT EXISTS (
         SELECT 1 FROM retros newer_retros
@@ -294,6 +295,7 @@ class Retro < ApplicationRecord
 
     def retention_reminder_due?
       complete? &&
+        account.active? &&
         retention_reminder_sent_at.blank? &&
         facilitator&.identity&.email_address.present? &&
         actions.published.exists? &&

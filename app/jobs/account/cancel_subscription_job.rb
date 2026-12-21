@@ -1,4 +1,6 @@
 class Account::CancelSubscriptionJob < ApplicationJob
+  retry_on Stripe::APIConnectionError, Stripe::RateLimitError, Stripe::APIError, wait: :polynomially_longer, attempts: 10
+
   def perform(stripe_subscription_id)
     Stripe::Subscription.cancel(stripe_subscription_id)
   rescue Stripe::InvalidRequestError => error
