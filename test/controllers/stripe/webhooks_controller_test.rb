@@ -39,6 +39,27 @@ class Stripe::WebhooksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "active", @subscription.status
   end
 
+  test "checkout completed after account cancellation cancels the subscription only once" do
+    FastRetro.stubs(:saas?).returns(true)
+    @account.cancel(initiated_by: users(:one))
+
+    event = stripe_event("checkout.session.completed", mode: "subscription", subscription: "sub_123", metadata: { "plan_key" => "monthly_v1" })
+    stripe_sub = OpenStruct.new(id: "sub_123", customer: "cus_test123", status: "active", cancel_at: nil, items: stub_items(1.month.from_now.to_i))
+    Stripe::Webhook.stubs(:construct_event).returns(event)
+    Stripe::Subscription.stubs(:retrieve).returns(stripe_sub)
+    Stripe::Invoice.stubs(:create_preview).returns(OpenStruct.new(amount_due: 1999))
+
+    assert_enqueued_with(job: Account::CancelSubscriptionJob, args: [ "sub_123" ]) do
+      post stripe_webhooks_path, params: "{}", as: :json
+      assert_response :ok
+    end
+
+    assert_no_enqueued_jobs only: Account::CancelSubscriptionJob do
+      post stripe_webhooks_path, params: "{}", as: :json
+      assert_response :ok
+    end
+  end
+
   test "async checkout session succeeded activates subscription" do
     stripe_sub = OpenStruct.new(id: "sub_123", customer: "cus_test123", status: "active", cancel_at: nil, items: stub_items(1.month.from_now.to_i))
 
