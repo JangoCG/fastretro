@@ -5,7 +5,7 @@ class User < ApplicationRecord
   belongs_to :account
   belongs_to :identity, optional: true
 
-  validates :name, presence: true
+  validates :name, presence: true, if: -> { new_record? || name_changed? }
 
   scope :alphabetically, -> { order(:name) }
 

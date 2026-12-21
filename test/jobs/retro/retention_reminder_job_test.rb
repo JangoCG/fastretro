@@ -37,6 +37,16 @@ class Retro::RetentionReminderJobTest < ActiveJob::TestCase
     assert_nil @retro.reload.retention_reminder_sent_at
   end
 
+  test "does not send when the account is cancelled" do
+    @retro.account.cancel(initiated_by: users(:one))
+
+    assert_no_difference -> { ActionMailer::Base.deliveries.size } do
+      Retro::RetentionReminderJob.perform_now(@retro)
+    end
+
+    assert_nil @retro.reload.retention_reminder_sent_at
+  end
+
   test "does not send twice" do
     @retro.update!(retention_reminder_sent_at: Time.current)
 

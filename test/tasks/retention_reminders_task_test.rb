@@ -32,6 +32,14 @@ class RetentionRemindersTaskTest < ActiveSupport::TestCase
     end
   end
 
+  test "cancelled accounts are not eligible" do
+    @retro.account.cancel(initiated_by: users(:one))
+
+    output = capture_stdout { Rake::Task["retros:retention_reminders:dry_run"].invoke }
+
+    assert_includes output, "Eligible retros: 0"
+  end
+
   private
     def capture_stdout
       original_stdout = $stdout

@@ -11,6 +11,15 @@ class UserTest < ActiveSupport::TestCase
     assert user.errors[:name].any?
   end
 
+  test "a user with a legacy blank name can still be deactivated" do
+    user = users(:one)
+    user.update_column(:name, " ")
+
+    user.deactivate
+
+    assert_not user.reload.active?
+  end
+
   test "active scope returns active users" do
     user = users(:one)
     assert user.active?

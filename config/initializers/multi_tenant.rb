@@ -1,7 +1,6 @@
 Rails.application.configure do
-  config.after_initialize do
-    Account.multi_tenant = ENV["MULTI_TENANT"] == "true" ||
-      File.exist?(Rails.root.join("tmp/multi_tenant.txt")) ||
-      config.x.multi_tenant.enabled == true
+  # Account is reloaded in development, which resets the flag.
+  config.to_prepare do
+    Account.reset_multi_tenant!
   end
 end
