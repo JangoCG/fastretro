@@ -75,6 +75,7 @@ class HotcellRebootTest < ActiveSupport::TestCase
 
     HotcellReboot.no_commands do
       HotcellReboot.any_instance.stubs(:on).with([ "web-2" ]).yields("web-2")
+      HotcellReboot.any_instance.stubs(:registry_login)
       HotcellReboot.any_instance.stubs(:execute)
       HotcellReboot.any_instance.stubs(:capture_with_info).returns("")
       HotcellReboot.any_instance.stubs(:upload!)
