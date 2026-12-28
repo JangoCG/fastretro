@@ -20,63 +20,61 @@ jobs:
       saas: true
 
   images:
-    name: Publish production images
     needs: [test_oss, test_saas]
-    if: github.repository == 'JangoCG/fastretro' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'JangoCG/fastretro' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     permissions:
       contents: read
       packages: write
     outputs:
-      app: ${{ steps.publish.outputs.app }}
-      cell: ${{ steps.publish.outputs.cell }}
-      pin: ${{ steps.build.outputs.pin }}
-    env:
-      APP: ghcr.io/jangocg/fastretro-production
-      CELL: ghcr.io/jangocg/fastretro-hotcell
+      app: ${{ steps.app.outputs.digest }}
+      cell: ${{ steps.cell.outputs.digest }}
+      pin: ${{ steps.hotcell.outputs.pin }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build SaaS and the pinned Hotcell image
-        id: build
-        shell: bash
+      - name: Verify the Hotcell pin
+        id: hotcell
         run: |
-          image=$(ruby hotcell/image.rb)
-          grep -Fxq "    image: $image" hotcell/deploy.yml
-          echo "pin=${image##*:}" >> "$GITHUB_OUTPUT"
-          labels=(--label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-                  --label "org.opencontainers.image.revision=$GITHUB_SHA")
-          docker build "${labels[@]}" --label service=fastretrov2 --target saas -t "$APP:$GITHUB_SHA" .
-          docker build "${labels[@]}" -t "$CELL:$GITHUB_SHA" hotcell
-      - name: Push to GHCR and record immutable digests
-        id: publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
-          trap 'docker logout ghcr.io' EXIT
-          publish() {
-            local digest
-            docker push "$2:$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
-            digest=$(awk '$2 == "digest:" {print $3}' "$RUNNER_TEMP/push.log")
-            [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-            echo "$1=$digest" >> "$GITHUB_OUTPUT"
-          }
-          publish app "$APP"
-          publish cell "$CELL"
+          ruby -r ./hotcell/image -e '
+            image = HotcellImage.tag
+            abort "Run hotcell/bin/build" unless HotcellImage.pinned == image
+            puts "pin=#{image.split(":").last}"
+          ' >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: app
+        with:
+          context: .
+          target: saas
+          push: true
+          tags: ghcr.io/jangocg/fastretro-production:${{ github.sha }}
+          labels: |
+            service=fastretrov2
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: cell
+        with:
+          context: hotcell
+          push: true
+          tags: ghcr.io/jangocg/fastretro-hotcell:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
 
   deploy:
-    name: Deploy production
     needs: images
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
-    concurrency:
-      group: fastretro-production
-      cancel-in-progress: false
+    concurrency: fastretro-production
     permissions:
       contents: read
       packages: read
@@ -86,27 +84,21 @@ jobs:
         id: head
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          echo "sha=$head" >> "$GITHUB_OUTPUT"
-      - name: Verify and install the 1Password CLI
+        run: gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '"sha=" + .object.sha' >> "$GITHUB_OUTPUT"
+      - uses: 1password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
         if: steps.head.outputs.sha == github.sha
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl -fsSLo op.zip https://cache.agilebits.com/dist/1P/op2/pkg/v2.44.0/op_linux_amd64_v2.44.0.zip
-          echo '1a4ee124f17d306bb280916be7cb51b0ff897944f776f2110d2d19b05b54824c  op.zip' | sha256sum -c -
-          unzip -q op.zip op
-          chmod 700 op
+        with:
+          version: 2.44.0
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         if: steps.head.outputs.sha == github.sha
         with:
           oauth-client-id: ${{ vars.TS_CLIENT_ID }}
           audience: ${{ vars.TS_AUDIENCE }}
           tags: tag:fastretro-deploy
-      # No checkout or repository scripts in this job. The SSH key only accepts a release request.
-      - name: Send release to the restricted Kamal command
+      # No checkout here. Only the server's forced SSH command can run Kamal.
+      - name: Deploy and check production
         if: steps.head.outputs.sha == github.sha
-        working-directory: ${{ runner.temp }}
+        shell: bash
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
           OP_ENVIRONMENT_ID: ${{ vars.OP_ENVIRONMENT_ID }}
@@ -117,30 +109,19 @@ jobs:
           CELL_DIGEST: ${{ needs.images.outputs.cell }}
           CELL_PIN: ${{ needs.images.outputs.pin }}
         run: |
-          ssh-agent python3 -I - <<'PY'
-          import base64, ipaddress, json, os, pathlib, subprocess, sys
-          env = os.environ
-          host = str(ipaddress.IPv4Address(env["DEPLOY_HOST"]))
-          pathlib.Path("known_hosts").write_text(host + " " + env["DEPLOY_HOST_KEY"] + "\n")
-          result = subprocess.run(["./op", "environment", "secret", "list", env["OP_ENVIRONMENT_ID"],
-                                   "--reveal", "--format=json"], stdout=subprocess.PIPE,
-                                  stderr=subprocess.DEVNULL, env={"HOME": env["HOME"],
-                                  "OP_SERVICE_ACCOUNT_TOKEN": env.pop("OP_SERVICE_ACCOUNT_TOKEN")})
-          if result.returncode:
-              sys.exit("Unable to read the production environment")
-          values = {s["name"]: s["value"] for s in json.loads(result.stdout)}
-          request = dict(revision=env["GITHUB_SHA"], app=env["APP_DIGEST"], cell=env["CELL_DIGEST"],
-                         pin=env["CELL_PIN"], token=env.pop("GH_TOKEN"), secrets=values)
-          key = base64.b64decode(values.pop("FASTRETRO_DEPLOY_KEY_B64"), validate=True)
-          subprocess.run(["ssh-add", "-"], input=key, check=True, stderr=subprocess.DEVNULL)
-          subprocess.run(["ssh", "-F", "/dev/null", "-oBatchMode=yes", "-oForwardAgent=no",
-                          "-oUserKnownHostsFile=known_hosts", "-oStrictHostKeyChecking=yes",
-                          "-oConnectTimeout=20", "-oServerAliveInterval=20", "deploy@" + host,
-                          "deploy-fastretro"], input=json.dumps(request).encode(), check=True)
-          PY
-      - name: Check production
-        if: steps.head.outputs.sha == github.sha
-        run: |
+          values=$(op environment secret list "$OP_ENVIRONMENT_ID" --reveal --format=json | jq -ce 'map({key: .name, value}) | from_entries')
+          unset OP_SERVICE_ACCOUNT_TOKEN
+
+          eval "$(ssh-agent -s)"
+          trap 'ssh-agent -k >/dev/null' EXIT
+          jq -er '.FASTRETRO_DEPLOY_KEY_B64' <<< "$values" | base64 -d | ssh-add -
+          printf '%s %s\n' "$DEPLOY_HOST" "$DEPLOY_HOST_KEY" > known_hosts
+
+          jq -c '{revision: env.GITHUB_SHA, app: env.APP_DIGEST, cell: env.CELL_DIGEST,
+                  pin: env.CELL_PIN, token: env.GH_TOKEN, secrets: del(.FASTRETRO_DEPLOY_KEY_B64)}' <<< "$values" |
+            ssh -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts \
+              -o ConnectTimeout=20 -o ServerAliveInterval=20 "deploy@$DEPLOY_HOST" deploy-fastretro
+
           for path in up hotcellz; do
             code=$(curl -fsS --retry 4 --max-time 15 -o /dev/null -w '%{http_code}' "https://fastretro.app/$path")
             test "$code" = 200
