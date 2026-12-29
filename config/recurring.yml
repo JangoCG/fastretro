@@ -1,5 +1,3 @@
-<% require_relative "../lib/fastretro" %>
-
 production: &production
   # Operations cleanup and backups
   clear_solid_queue_finished_jobs:
@@ -14,12 +12,6 @@ production: &production
   incineration:
     class: "Account::IncinerateDueJob"
     schedule: every 8 hours at minute 16
-<% if FastRetro.saas? %>
-  # Metrics
-  yabeda_actioncable:
-    command: "Yabeda::ActionCable.measure"
-    schedule: every 60 seconds
-<% end %>
 
 beta: &beta
   # Only Solid Queue maintenance

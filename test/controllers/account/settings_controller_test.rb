@@ -16,6 +16,16 @@ class Account::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_in_body @account.name
   end
 
+  test "an owner can see the account deletion dialog in multi-tenant mode" do
+    logout_and_sign_in_as :one
+    with_multi_tenant_mode(true) do
+      get account_settings_path
+      assert_response :success
+      assert_select "form[action=?]", account_cancellation_path
+      assert_not_includes response.body, "translation missing"
+    end
+  end
+
   test "update changes account name for admin" do
     patch "#{account_path_prefix(@account)}/account/settings", params: { account: { name: "Updated Name" } }
 
@@ -65,14 +75,5 @@ class Account::SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to session_menu_url(script_name: nil)
     assert_equal original_name, @account.reload.name, "Account name should not be changed"
-  end
-
-  test "show displays pricing error when stripe price is unavailable" do
-    Plan.any_instance.stubs(:price_for_display).raises(Plan::StripePriceUnavailableError.new("Live pricing is currently unavailable. Please try again in a moment."))
-
-    get "#{account_path_prefix(@account)}/account/settings"
-
-    assert_response :success
-    assert_in_body "Live pricing is currently unavailable. Please try again in a moment."
   end
 end

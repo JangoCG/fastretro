@@ -8,14 +8,9 @@
 
   <%# Page Title %>
   <div class="mb-10">
-    <div class="flex items-center justify-between gap-4">
-      <h1 class="font-black text-3xl sm:text-4xl lg:text-5xl text-zinc-900 uppercase tracking-tighter leading-none">
-        Admin Stats
-      </h1>
-      <%= button_to "Trigger Test Exception", admin_test_exception_path, method: :post,
-        class: "flex-shrink-0 font-mono text-xs font-bold uppercase tracking-widest px-4 py-2 bg-red-600 text-white border-[3px] border-zinc-900 shadow-[4px_4px_0px_0px_rgba(20,20,23,0.9)] hover:bg-red-700 hover:shadow-[2px_2px_0px_0px_rgba(20,20,23,0.9)] active:shadow-none transition-all cursor-pointer",
-        data: { confirm: "This will raise an exception in the backend. Continue?" } %>
-    </div>
+    <h1 class="font-black text-3xl sm:text-4xl lg:text-5xl text-zinc-900 uppercase tracking-tighter leading-none">
+      Admin Stats
+    </h1>
     <div class="h-[3px] bg-zinc-900 mt-4"></div>
   </div>
 
@@ -114,7 +109,7 @@
           <li class="px-6 py-4 hover:bg-[#f4f1ea] transition-colors">
             <div class="flex justify-between items-start gap-4">
               <div class="min-w-0 flex-1">
-                <div class="text-base font-bold text-zinc-900 truncate"><%= link_to account.name, edit_admin_account_path(account.external_account_id), class: "hover:underline" %></div>
+                <div class="text-base font-bold text-zinc-900 truncate"><%= account.name %></div>
                 <div class="font-mono text-xs text-zinc-500 mt-1">
                   #<%= account.external_account_id %> &middot;
                   <%= owner_email || "No owner" %>
@@ -153,7 +148,7 @@
                   <%= index + 1 %>
                 </span>
                 <div class="min-w-0 flex-1">
-                  <div class="text-base font-bold text-zinc-900 truncate"><%= link_to account.name, edit_admin_account_path(account.external_account_id), class: "hover:underline" %></div>
+                  <div class="text-base font-bold text-zinc-900 truncate"><%= account.name %></div>
                   <div class="font-mono text-xs text-zinc-500 mt-1">
                     #<%= account.external_account_id %> &middot;
                     <%= owner_email || "No owner" %>
@@ -161,7 +156,7 @@
                 </div>
               </div>
               <div class="flex-shrink-0 text-right">
-                <div class="text-2xl font-black text-amber-600"><%= number_with_delimiter(account.retros_count) %></div>
+                <div class="text-2xl font-black text-amber-600"><%= number_with_delimiter(account.retro_total) %></div>
                 <div class="font-mono text-xs text-zinc-500 uppercase">retros</div>
                 <% if account.last_retro_at.present? %>
                   <% days_ago = (Time.current - account.last_retro_at.to_time).to_i / 1.day %>
@@ -214,7 +209,7 @@
             <tr class="hover:bg-[#f4f1ea] transition-colors">
               <td class="px-6 py-3 font-mono text-sm text-zinc-700"><%= company %></td>
               <td class="px-6 py-3 text-sm font-bold text-zinc-900">
-                <%= link_to account.name, edit_admin_account_path(account.external_account_id), class: "hover:underline" %>
+                <%= account.name %>
                 <span class="font-mono text-xs text-zinc-500">#<%= account.external_account_id %></span>
               </td>
               <td class="px-6 py-3 font-mono text-sm text-zinc-700"><%= owner_email || "No owner" %></td>
@@ -223,74 +218,6 @@
           <% end %>
         </tbody>
       </table>
-    </div>
-  </div>
-
-  <%# Premium Customers %>
-  <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mt-8">
-    <%# Paying Customers %>
-    <div class="bg-[#F8F5EC] border-[3px] border-zinc-900 shadow-[6px_6px_0px_0px_rgba(20,20,23,0.9)]">
-      <div class="px-6 py-4 border-b-[3px] border-zinc-900 bg-violet-600">
-        <h2 class="font-bold text-white flex items-center gap-3 uppercase tracking-widest text-sm">
-          <%= icon_tag "payments", class: "text-2xl opacity-90" %>
-          Paying Customers (<%= @paid_accounts.size %>)
-        </h2>
-      </div>
-      <% if @paid_accounts.any? %>
-        <ul class="divide-y-2 divide-zinc-200">
-          <% @paid_accounts.each do |account| %>
-            <% owner_email = account.owner_identity&.email_address %>
-            <li class="px-6 py-4 hover:bg-[#f4f1ea] transition-colors">
-              <div class="flex justify-between items-start gap-4">
-                <div class="min-w-0 flex-1">
-                  <div class="text-base font-bold text-zinc-900 truncate"><%= link_to account.name, edit_admin_account_path(account.external_account_id), class: "hover:underline" %></div>
-                  <div class="font-mono text-xs text-zinc-500 mt-1">
-                    #<%= account.external_account_id %> &middot;
-                    <%= owner_email || "No owner" %>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="font-mono text-xs px-3 py-1.5 border border-violet-200 bg-violet-50 text-violet-700 font-bold uppercase"><%= account.subscription.plan.name %></span>
-                  <span class="font-mono text-xs px-3 py-1.5 border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold uppercase"><%= account.subscription.status %></span>
-                </div>
-              </div>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <div class="px-6 py-8 text-center font-mono text-sm text-zinc-400">No paying customers yet</div>
-      <% end %>
-    </div>
-
-    <%# Comped Accounts %>
-    <div class="bg-[#F8F5EC] border-[3px] border-zinc-900 shadow-[6px_6px_0px_0px_rgba(20,20,23,0.9)]">
-      <div class="px-6 py-4 border-b-[3px] border-zinc-900 bg-amber-500">
-        <h2 class="font-bold text-zinc-900 flex items-center gap-3 uppercase tracking-widest text-sm">
-          <%= icon_tag "card_giftcard", class: "text-2xl opacity-90" %>
-          Comped Accounts (<%= @comped_accounts.size %>)
-        </h2>
-      </div>
-      <% if @comped_accounts.any? %>
-        <ul class="divide-y-2 divide-zinc-200">
-          <% @comped_accounts.each do |account| %>
-            <% owner_email = account.owner_identity&.email_address %>
-            <li class="px-6 py-4 hover:bg-[#f4f1ea] transition-colors">
-              <div class="flex justify-between items-start gap-4">
-                <div class="min-w-0 flex-1">
-                  <div class="text-base font-bold text-zinc-900 truncate"><%= link_to account.name, edit_admin_account_path(account.external_account_id), class: "hover:underline" %></div>
-                  <div class="font-mono text-xs text-zinc-500 mt-1">
-                    #<%= account.external_account_id %> &middot;
-                    <%= owner_email || "No owner" %>
-                  </div>
-                </div>
-                <span class="font-mono text-xs px-3 py-1.5 border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold uppercase">Comped</span>
-              </div>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <div class="px-6 py-8 text-center font-mono text-sm text-zinc-400">No comped accounts</div>
-      <% end %>
     </div>
   </div>
 </div>

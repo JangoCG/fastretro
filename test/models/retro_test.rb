@@ -236,50 +236,6 @@ class RetroTest < ActiveSupport::TestCase
     assert_equal 3, @retro.votes_per_participant
   end
 
-  test "cached_global_count fetches retro count from cache using shared key" do
-    Rails.cache.expects(:fetch).with(
-      Retro::LANDING_PAGE_RETRO_COUNT_CACHE_KEY,
-      expires_in: 12.hours,
-      race_condition_ttl: 10.minutes
-    ).returns(42)
-
-    assert_equal 42, Retro.cached_global_count
-  end
-
-  test "creating retro expires landing page retro count cache" do
-    Rails.cache.expects(:delete).with(Retro::LANDING_PAGE_RETRO_COUNT_CACHE_KEY)
-
-    Retro.create!(name: "Cache Test Retro", account: accounts(:one))
-  end
-
-  test "destroying retro expires landing page retro count cache" do
-    Rails.cache.expects(:delete).with(Retro::LANDING_PAGE_RETRO_COUNT_CACHE_KEY)
-
-    retros(:two).destroy!
-  end
-
-  # === Retro Limit Tests ===
-
-  test "creating retro increments account retros_count in saas mode" do
-    enable_saas_mode
-    account = accounts(:one)
-    account.update!(retros_count: 0)
-
-    assert_difference -> { account.reload.retros_count }, 1 do
-      Retro.create!(name: "Limit Test", account: account)
-    end
-  end
-
-  test "creating retro does not increment retros_count when not in saas mode" do
-    disable_saas_mode
-    account = accounts(:one)
-    account.update!(retros_count: 0)
-
-    assert_no_difference -> { account.reload.retros_count } do
-      Retro.create!(name: "Limit Test", account: account)
-    end
-  end
-
   test "balloon leaderboard ranks the busiest poppers first and leaves out the idle ones" do
     retro = retros(:one)
     quiet = retro.participants.first
@@ -288,19 +244,5 @@ class RetroTest < ActiveSupport::TestCase
     winner = retro.participants.create!(user: users(:admin), balloons_popped: 9)
 
     assert_equal [ winner, runner_up ], retro.balloon_leaderboard.to_a
-  end
-
-  private
-
-  def enable_saas_mode
-    FastRetro.saas = true
-  end
-
-  def disable_saas_mode
-    FastRetro.saas = false
-  end
-
-  teardown do
-    FastRetro.reset_saas!
   end
 end

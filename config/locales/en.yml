@@ -172,12 +172,6 @@ en:
       items: "ITEMS"
       edit_retro: "Edit retro"
       delete_confirm: "Are you sure you want to delete '%{name}'?"
-    near_limit:
-      retros_remaining: "retros remaining"
-      used_free_owner: "You've used %{used} out of %{limit} free retros."
-      upgrade_link: "Upgrade to unlimited"
-      used_free_member: "This account has used %{used} out of %{limit} free retros."
-      upgrade_soon: "Upgrade soon"
 
   # ── Waiting Room ───────────────────────────────────────────────
   waiting_rooms:
@@ -290,21 +284,6 @@ en:
         not_configured: "Not configured"
         setup: "Setup"
         manage: "Manage"
-      subscription:
-        heading: "Subscription"
-        used_retros_html: "You've used <u>%{used}</u> free retros out of %{limit}"
-        upgrade_prompt_html: "To keep using Fast Retro past %{limit} retros, it's only <strong>%{price}/month</strong> for <strong>unlimited retros, unlimited users</strong>."
-        upgrade_button: "Upgrade to Unlimited for %{price}/month"
-        open_checkout: "Open Stripe Checkout"
-        cancel_anytime: "Cancel anytime, no contracts."
-        current_plan_free_html: "Right now you're on the <strong>%{plan}</strong> plan which includes %{limit} retros and unlimited users."
-        thank_you: "Thank you for buying Fast Retro!"
-        current_plan_paid_html: "You're currently on the <strong>%{plan}</strong> plan with unlimited retros and unlimited users."
-        manage_billing: "Manage Billing"
-        pricing_unavailable: "Live pricing is currently unavailable. Please try again in a moment."
-        ends_on: "Your Fast Retro subscription ends on"
-        ended_on: "Your Fast Retro subscription ended on"
-        next_payment: "Your next payment is <b>%{amount}</b> on"
       cancellation:
         heading: "Delete Account"
         description: "Close your account immediately. All data will be permanently deleted after 30 days."
@@ -313,7 +292,6 @@ en:
         what_happens_next: "What happens next:"
         closed_immediately_html: "Your <strong>%{name}</strong> account will be closed immediately."
         users_lose_access: "All users, including you, will lose access."
-        subscription_canceled: "Your subscription will be canceled."
         permanently_deleted: "All your data will be permanently deleted after 30 days."
         confirm_checkbox: "I’ve read the above and want to continue"
         cancel: "Not now"
@@ -399,8 +377,6 @@ en:
           expired_text: "That confirmation link is no longer valid."
           expires_hint: "Links expire after 30 minutes. Request a new one to continue."
           change_email: "Change Email Address"
-          need_help: "Need help?"
-          send_email: "Send us an email"
 
   # ── Site Feedback ─────────────────────────────────────────────
   site_feedbacks:
@@ -457,10 +433,6 @@ en:
       copy: "Copy"
     retro_footer:
       brand: "FASTRETRO // 2026"
-      blog: "BLOG"
-      imprint: "IMPRINT"
-      privacy: "PRIVACY"
-      discord: "Join our Discord"
 
   # ── Menu ───────────────────────────────────────────────────────
   menus:
@@ -474,12 +446,6 @@ en:
     invite_people: "Invite people"
     open_account_menu: "Open your account menu"
     go_to_account_menu: "Go to account menu"
-    designed_by: "is designed, built, and backed by"
-    premium_nudge:
-      plan: "Free plan"
-      title: "Unlock unlimited retros"
-      description: "Go Premium and run as many retros as your team needs."
-      action: "Go Premium"
 
   # ── Mailers ────────────────────────────────────────────────────
   mailers:
@@ -489,14 +455,10 @@ en:
       sign_up_subject: "Welcome to Fast Retro!"
       sign_up_body: "Please enter this 6-character verification code on the FastRetro sign-up page to create your new account:"
       code_validity: "This code will work for %{time}."
-      need_help: "Need help?"
-      send_email: "Send us an email"
     email_change:
       subtitle: "Confirm your email address change"
       confirm_button: "Yes, use this email address"
       ignore_notice: "If you didn't request this change, you can ignore this email. Your email address WILL NOT be changed unless you hit the button."
-      need_help: "Need help?"
-      send_email: "Send us an email"
 
   # ── Flash Messages ─────────────────────────────────────────────
   flash:
@@ -517,8 +479,6 @@ en:
     enter_email_again: "Please enter your email again."
     enter_email_to_sign_in: "Enter your email address to sign in."
     auth_failed: "Authentication failed. Please try again."
-    retro_limit_reached: "You've reached your plan's retro limit. Please upgrade to continue."
-    retro_limit_reached_member: "The account has reached its retro limit. Please contact an account admin."
     account_deleted: "Account deleted"
     grouping_only: "Grouping is only available during the grouping phase"
     voting_only: "Voting is only available during the voting phase"
@@ -529,7 +489,6 @@ en:
     user_removed: "%{name} has been removed from this account"
     email_already_exists: "You already have a user in this account with that email address"
     email_verified: "Email verified successfully."
-    no_billing_info: "No billing information found"
     jira_saved: "Jira integration saved."
     jira_updated: "Jira integration updated."
     jira_removed: "Jira integration removed."

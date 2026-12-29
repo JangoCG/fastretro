@@ -47,11 +47,12 @@
 
     </div>
 
-    <%# Footer %>
-    <div class="p-4 border-t-[3px] border-zinc-900 bg-[#F8F5EC] flex justify-center">
-       <span class="text-[0.65rem] font-bold text-zinc-400 uppercase tracking-widest">
-         <%= t("sessions.new.new_here") %> <%= link_to t("sessions.new.sign_up_link"), new_signup_path, class: "text-zinc-900 underline hover:no-underline" %> <%= t("sessions.new.create_account") %>
-       </span>
-    </div>
+    <% if Account.accepting_signups? %>
+      <div class="p-4 border-t-[3px] border-zinc-900 bg-[#F8F5EC] flex justify-center">
+         <span class="text-[0.65rem] font-bold text-zinc-400 uppercase tracking-widest">
+           <%= t("sessions.new.new_here") %> <%= link_to t("sessions.new.sign_up_link"), new_signup_path, class: "text-zinc-900 underline hover:no-underline" %> <%= t("sessions.new.create_account") %>
+         </span>
+      </div>
+    <% end %>
   </div>
 </div>

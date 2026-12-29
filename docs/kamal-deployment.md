@@ -3,14 +3,15 @@
 If you'd like to run Fast Retro on your own server while having the freedom to easily make changes to its code, we recommend deploying it with [Kamal](https://kamal-deploy.org/).
 Kamal makes it easy to set up a bare server, copy the application to it, and manage the configuration settings that it uses.
 
-This repo contains a starter deployment file that you can modify for your own specific use. That file lives at [config/deploy.yml](../config/deploy.yml), which is the default place where Kamal will look for it.
+Generate your own local Kamal configuration. Both `config/deploy.yml` and
+`.kamal/` are ignored by Git.
 
 The steps to configure your very own Fast Retro are:
 
 1. Fork the repo
-2. Initialize Kamal by running `kamal init`. This command generates the `.kamal` directory along with the required configuration files, including `.kamal/secrets`.
+2. Initialize Kamal by running `bin/kamal init`. This command generates the `.kamal` directory along with the required configuration files, including `.kamal/secrets`.
 3. Edit a few things in `config/deploy.yml` and `.kamal/secrets`
-4. Run `kamal setup` to do your first deploy.
+4. Run `bin/kamal setup` to do your first deploy.
 
 We'll go through each of these in turn.
 
@@ -20,13 +21,13 @@ To make it easy to customise Fast Retro's settings for your own instance, you sh
 That allows you to commit your changes, and track them over time.
 You can always re-sync your fork to pick up new changes from the main repo over time.
 
-Once you've got your fork ready, run `bin/setup` from within it, to make sure everything is installed.
+Once you've got your fork ready, run `bin/setup --skip-server` from within it, to make sure everything is installed.
 
 ### Editing the configuration
 
-The `config/deploy.yml` has been mostly set up for you, but you'll need to fill out some sections that are specific to your instance.
-To get started, the parts you need to change are all in the deployment configuration.
-We've added comments to that file to highlight what each setting needs to be, but the main ones are:
+Edit the generated `config/deploy.yml`. Set the service, image, registry and
+builder architecture for your server. Mount a persistent volume at
+`/rails/storage` and include the secrets you use in `env.secret`.
 
 #### Server Configuration
 
@@ -45,11 +46,13 @@ If you're using Cloudflare, set encryption mode in SSL/TLS settings to "Full" to
 
 Clear (non-secret) variables to configure:
 
+- `BASE_URL`: The public URL matching the proxy host, e.g. `https://retro.example.com`.
 - `SMTP_ADDRESS`: The address of your SMTP server. For AWS SES, use `email-smtp.<region>.amazonaws.com`.
 - `SMTP_AUTHENTICATION`: Authentication method for SMTP (typically `login` or `plain`).
 - `MAILER_FROM_ADDRESS`: The email address that Fast Retro will send emails from. Should be a verified address in your email provider.
 - `MULTI_TENANT`: Set to `true` to allow multiple accounts to sign up (default allows single account only).
-- `SOLID_QUEUE_IN_PUMA`: Background jobs run in the app container by default. Set to `false` when you run `bin/jobs` separately. Ignored in SaaS mode, which always needs a separate `bin/jobs` role.
+- `SOLID_QUEUE_IN_PUMA`: Background jobs run in the app container by default. Set to `false` when you run `bin/jobs` separately.
+- `ACTIVE_STORAGE_SERVICE`: Defaults to `local`. Set to `s3` to use the following S3 settings.
 - `S3_REGION`: The region used by your S3-compatible storage provider.
 - `S3_BUCKET`: The bucket where Active Storage uploads are stored.
 - `S3_ENDPOINT`: The endpoint URL for your S3-compatible storage provider.
@@ -74,7 +77,7 @@ RAILS_MASTER_KEY=your-master-key
 SMTP_USERNAME=your-smtp-username
 SMTP_PASSWORD=your-smtp-password
 
-# S3-compatible Active Storage credentials
+# Optional S3-compatible Active Storage credentials
 S3_ACCESS_KEY=your-s3-access-key
 S3_SECRET_KEY=your-s3-secret-key
 ```
@@ -84,7 +87,7 @@ The values you enter here will be specific to you, and you can get or create the
 - `SECRET_KEY_BASE`: A long, random secret. Run `bin/rails secret` to create a suitable value.
 - `RAILS_MASTER_KEY`: Found in `config/master.key` (or create one with `bin/rails credentials:edit`).
 - `SMTP_USERNAME` & `SMTP_PASSWORD`: Valid credentials for your SMTP server. For AWS SES, create SMTP credentials in the AWS console under SES > SMTP settings.
-- `S3_ACCESS_KEY` & `S3_SECRET_KEY`: Credentials for the S3-compatible object storage used by Active Storage in production.
+- `S3_ACCESS_KEY` & `S3_SECRET_KEY`: Optional credentials for the S3-compatible object storage used by Active Storage in production.
 
 ### Deploy Fast Retro!
 
@@ -102,20 +105,17 @@ After the first deploy is done, any subsequent deploys won't need that initial s
 bin/kamal deploy
 ```
 
-### Useful Kamal commands
-
-The deployment configuration includes helpful aliases:
-
-```sh
-bin/kamal console    # Open a Rails console on the server
-bin/kamal shell      # Open a bash shell on the server
-bin/kamal logs       # Tail application logs
-bin/kamal dbc        # Open a database console
-```
-
 ### Storage and persistence
 
-Fast Retro uses SQLite for its database and stores production uploads in S3-compatible object storage through Active Storage. The deployment's persistent Docker volume (`fastretrov2_prod_storage`) mounted at `/rails/storage` contains the SQLite databases; development and test uploads continue to use local disk storage.
+Fast Retro uses SQLite. Mount a persistent Docker volume for the databases
+and local uploads. For example, add this top-level entry to `config/deploy.yml`.
+
+```yaml
+volumes:
+  - fastretro_storage:/rails/storage
+```
+
+When upgrading an existing deployment, reuse its original volume name.
 
 **Important:** For production use, we recommend backing up this volume regularly or mounting it to a path that is included in your server's backup strategy.
 
@@ -129,5 +129,5 @@ The default configuration runs everything in a single container:
 For higher traffic, you can:
 
 1. Set `WEB_CONCURRENCY` to control the number of Puma workers (defaults to one per CPU core, one thread each)
-2. Split job processing to a dedicated server by uncommenting the `job` section in `servers`
+2. Run `bin/jobs` separately on the same host with the same storage volume and set `SOLID_QUEUE_IN_PUMA=false` on the web process
 3. Set `JOB_CONCURRENCY` to control the number of job worker processes (defaults to one per CPU core)

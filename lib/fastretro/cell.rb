@@ -4,8 +4,7 @@ require "active_storage/hot_cell/client"
 module FastRetro
   # Attachment processing in an unprivileged sibling container.
   #
-  # One switch: HOTCELL_ROOT registers the cell, which then carries every conversion. SaaS production
-  # requires one; development, test and standalone deployments may process in the app.
+  # Set HOTCELL_ROOT to run every conversion in the cell.
   module Cell
     NAME = "active_storage"
 
@@ -21,16 +20,8 @@ module FastRetro
     class ProcessingUnavailable < StandardError; end
 
     class << self
-      # SECRET_KEY_BASE_DUMMY is asset precompilation in the Dockerfile, which boots the production
-      # environment with no cell.
       def root
-        value = ENV["HOTCELL_ROOT"].presence
-
-        if value.nil? && FastRetro.saas? && !Rails.env.local? && !ENV["SECRET_KEY_BASE_DUMMY"]
-          raise ::HotCell::ConfigurationError, "HOTCELL_ROOT must be set for SaaS attachment processing"
-        end
-
-        value
+        ENV["HOTCELL_ROOT"].presence
       end
 
       # Unset in development, where the app and its cell run as one user. The gem's setter coerces and

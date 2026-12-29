@@ -3,6 +3,36 @@ require "test_helper"
 class SessionsControllerTest < ActionDispatch::IntegrationTest
   include ActionCable::TestHelper
 
+  test "root offers signup while the instance accepts new accounts" do
+    untenanted do
+      with_multi_tenant_mode(true) do
+        get root_path
+        assert_response :success
+        assert_select "a[href=?]", new_signup_path
+      end
+
+      with_multi_tenant_mode(false) do
+        get root_path
+        assert_select "form[action=?]", session_path
+        assert_select "a[href=?]", new_signup_path, count: 0
+      end
+    end
+  end
+
+  test "root sends signed-in users to their account menu" do
+    sign_in_as :admin
+    untenanted do
+      get root_path
+      assert_redirected_to session_menu_url(script_name: nil)
+    end
+  end
+
+  test "account root sends signed-in users to their retros" do
+    sign_in_as :admin
+    get root_path
+    assert_redirected_to retros_url
+  end
+
   test "new" do
     untenanted do
       get new_session_path

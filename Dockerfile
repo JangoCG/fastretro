@@ -53,9 +53,6 @@ RUN bundle exec bootsnap precompile -j 1 app/ lib/
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
-
-
-
 # Final stage for app image
 FROM base AS runtime
 
@@ -92,10 +89,6 @@ ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 # Start server via Thruster by default, this can be overwritten at runtime
 EXPOSE 80
 CMD ["./bin/thrust", "./bin/rails", "server"]
-
-# SaaS uses Hotcell for every conversion and carries no media libraries at runtime.
-FROM runtime AS saas
-ENV SAAS="true"
 
 # Keep the default self-hosted image usable without a sidecar.
 FROM runtime AS standalone

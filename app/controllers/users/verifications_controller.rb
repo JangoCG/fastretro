@@ -1,5 +1,5 @@
 class Users::VerificationsController < ApplicationController
-  layout "public"
+  layout "auth"
 
   def new
   end

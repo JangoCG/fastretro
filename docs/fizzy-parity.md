@@ -20,8 +20,8 @@ was read in that checkout; compatibility changes are listed explicitly.
 | `app/models/trusted_types_violation.rb` | [fizzy] same path, unchanged |
 | `app/controllers/trusted_types_reports_controller.rb` | [fizzy] same path, unchanged |
 | `lib/rails_ext/action_text_content_attachment_render_by_path.rb` | [fizzy] same path, unchanged |
-| `config/initializers/vips.rb` | [fizzy] same path, with the Hotcell branch and adapted `FastRetro::Cell` namespace; SaaS processing runs in the cell |
-| `.github/workflows/test.yml` | [fizzy] same path; install the required `libvips` system package before booting Rails on both SaaS and OSS runners. Fast Retro does not need Fizzy's additional MySQL packages. |
+| `config/initializers/vips.rb` | [fizzy] same path, with the Hotcell branch and adapted `FastRetro::Cell` namespace; optional processing runs in the cell |
+| `.github/workflows/test.yml` | [fizzy] same path; install the required `libvips` system package before booting Rails. Fast Retro does not need Fizzy's additional MySQL packages. |
 | `app/controllers/concerns/request_forgery_protection.rb` | [fizzy] same path, unchanged at `4b5c05a84`; native Rails `using: :header_only` and Fizzy's explicit JSON exception replace the former backport |
 | `lib/sentry_sql_redaction.rb` | [fizzy] `saas/lib/fizzy/saas/sentry_sql_redaction.rb`; now includes SQL backstops as well as the local path filter |
 | `lib/credential_path_filter.rb` | [kein Vorbild] compatibility implementation for the unavailable private `rails_structured_logging` dependency; follows Fizzy's route declarations and credential-path test cases |
@@ -40,11 +40,11 @@ Existing files use these additional reference sections:
 - [fizzy] `authentication/via_magic_link.rb`: development-only code display,
   with `MagicLink::Code.generate` for the fake login flow on Rails 8.1.
 - [fizzy] `config/environments/production.rb`: `BASE_URL` and selectable local
-  storage. Fast Retro's SaaS override keeps S3; its host allowlist follows the
+  storage. Fast Retro's host allowlist follows the
   configured public host.
 - [fizzy] `config/initializers/content_security_policy.rb` and
   `saas/config/environments/production.rb`: sampled Trusted Types report-only
-  header and local collector. Self-hosting defaults to zero; SaaS uses 1%.
+  header and local collector. Sampling defaults to zero.
 
 The private logging gem could not be fetched and is not published on RubyGems.
 Its internals are therefore not claimed to be byte-identical. The local adapter
@@ -211,10 +211,7 @@ The Vips initializer now skips native library configuration when Hotcell carries
 the conversions. Existing account ownership, authentication and proxy-route
 protections remain in front of representation processing.
 
-[Hotcell source mapping and deployment differences](hotcell.md#fizzy-source-mapping)
-documents the runtime, container and hook references. Fast Retro runs Ruby
-4.0.10 in both app and Hotcell images, retains its local registry and bounded
-tmpfs; builds target its ARM64 server.
+[Hotcell source mapping](hotcell.md#fizzy-source-mapping) documents the optional worker.
 
 ## Sync with Fizzy `a56e6f485` (2026-12-20)
 
@@ -226,7 +223,7 @@ Ported from Fizzy `4b5c05a84..a56e6f485`:
 | `lib/rails_ext/action_text_content_unrecognized_attachments.rb`, `test/lib/rails_ext/action_text_content_unrecognized_attachments_test.rb` | [fizzy] `#3298` + `#3357`; preserves unrecognized `<action-text-attachment>` tags as missing attachables and pins Rails bulk lookup. |
 | `config/application.rb`, `lib/sentry_sql_redaction.rb`, `test/integration/content_parameter_logging_test.rb` | [fizzy] `#3337` (`b5033ef0e`); filters user-written content and search query params from request logs and Sentry URL/`Referer` queries. Drops Fizzy-only `login_hint`, `search_records` and `filters` SQL tables. |
 | `Gemfile`, `Gemfile.lock`, `lib/fastretro/hotcell_pdf_previewer.rb`, `config/initializers/hotcell.rb`, `test/lib/fastretro/hotcell_pdf_previewer_test.rb` | [fizzy] `#3357` (`901e6f4e`); Rails `439aad5ac9b0af1c24ef0aa0ff05b0d07c9da9a7` plus the `ActiveStorage::Blob#pdf?` previewer compatibility patch for `activestorage-hotcell-client 0.6.0`. |
-| `hotcell/Dockerfile`, `hotcell/bin/build`, `hotcell/deploy.yml` | [fizzy] `#3320` (`21a55401e`); moves the Hotcell container image to Ruby `4.0.10` and re-pins the built ARM64 tag. |
+| `hotcell/Dockerfile` | [fizzy] `#3320` (`21a55401e`); moves the Hotcell container image to Ruby `4.0.10`. |
 | `Gemfile.lock` | Updates shared gems to match or advance past Fizzy `a56e6f485` (`puma 8.2.0`, `solid_queue 1.7.2`, `thruster 0.1.29`, `bootsnap 1.27.0`, `image_processing 2.3.1`, `lexxy 1.0.4`, `aws-sdk-s3 1.249.0`, `public_suffix 7.1.0`, `rubyzip 3.7.1`, `rexml 3.4.9`, `brakeman 8.1.1`, `rubocop 1.93.0`, `selenium-webdriver 4.55.0`). |
 | `config/puma.rb` | [fizzy] `#3327` (`67305bee5`); adds `before_fork { Process.warmup }` and `out_of_band` major GC in non-local environments without suppressing full marks. |
 | `test/application_system_test_case.rb`, `test/system/session_reset_test.rb` | [fizzy] `#3353` (`25d83552b`); clears `127.0.0.1` and `localhost` app-server origins in addition to `@reset_origin` and adds the multi-origin/multi-tab regression test. |
@@ -249,8 +246,7 @@ foundations with Fizzy `a56e6f485`:
 - **Security, Cloudflare & Docker**: `Account::JoinCode#redeem_if` race-condition
   guard and `cap_usage_limit` on `reset`; `TrackTrueClientIp` middleware
   (`CF-Connecting-IP` only, because Cloudflare passes a client-sent
-  `True-Client-IP` through outside Enterprise; `Forwarded` stripping; active in
-  SaaS or when `TRUST_CLOUDFLARE_CLIENT_IP=true`); `Dockerfile`
+  `True-Client-IP` through outside Enterprise; `Forwarded` stripping; active when `TRUST_CLOUDFLARE_CLIENT_IP=true`); `Dockerfile`
   `ca-certificates` refresh + eMudhra root CA check, `BUNDLE_WITHOUT="development:test"`,
   `.ruby-version`, and OCI labels (`O'Saasy`); `ApplicationController::RENDERING_VERSION`.
 - **Active Storage & ActionText**: `ActiveStorageControllerExtensions`
@@ -275,8 +271,7 @@ foundations with Fizzy `a56e6f485`:
   `AdminController` inheriting `head :forbidden`.
 - **Account cancellation & incineration**: `account_cancellations` migration,
   `Account::Cancellation`, `Account::Cancellable`, `Account::Incineratable`,
-  `Account::IncinerateDueJob`, `Account::CancelSubscriptionJob` (Stripe hook in
-  SaaS), `AccountMailer`, `Account::CancellationsController`, `Authorization`
+  `Account::IncinerateDueJob`, `AccountMailer`, `Account::CancellationsController`, `Authorization`
   HTML redirect / JSON `403`, cancelled-account filtering on menus/join/invites,
   and the owner-only settings dialog (`toggle_enable_controller.js`).
   `Account::Export` / `User::DataExport` were intentionally excluded per user request.

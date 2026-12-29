@@ -19,10 +19,11 @@ class Admin::StatsController < AdminController
     @feedbacks_last_24_hours = Feedback.where(created_at: 24.hours.ago..).count
 
     @top_accounts = Account
-      .where("retros_count > 0")
-      .select("accounts.*, (SELECT MAX(retros.created_at) FROM retros WHERE retros.account_id = accounts.id) AS last_retro_at")
+      .joins(:retros)
+      .select("accounts.*, COUNT(retros.id) AS retro_total, MAX(retros.created_at) AS last_retro_at")
+      .group("accounts.id")
       .includes(owner_user: :identity)
-      .order(retros_count: :desc)
+      .order(Arel.sql("retro_total DESC"))
       .limit(20)
 
     @recent_accounts = Account.includes(owner_user: :identity).order(created_at: :desc).limit(10)
@@ -33,17 +34,5 @@ class Admin::StatsController < AdminController
       .group("accounts.id")
       .includes(owner_user: :identity)
       .order(Arel.sql("users_count DESC"), :name)
-
-    @paid_accounts = Account
-      .joins(:subscription)
-      .where(account_subscriptions: { status: %w[active trialing past_due], plan_key: "monthly_v1" })
-      .where.not(id: Account::BillingWaiver.select(:account_id))
-      .includes(owner_user: :identity)
-      .order(created_at: :desc)
-
-    @comped_accounts = Account
-      .joins(:billing_waiver)
-      .includes(owner_user: :identity)
-      .order(created_at: :desc)
   end
 end

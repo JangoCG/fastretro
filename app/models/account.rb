@@ -2,8 +2,6 @@ class Account < ApplicationRecord
   include Account::Cancellable
   include Account::Incineratable
   include Account::MultiTenantable
-  include Account::Billing
-  include Account::Limited
 
   has_one :join_code, class_name: "Account::JoinCode", dependent: :destroy
   has_one :jira_integration, class_name: "Account::JiraIntegration", dependent: :destroy

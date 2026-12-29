@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  root "landing_page#show"
+  root "sessions#new"
 
   resources :trusted_types_reports, only: :create, constraints: ->(request) { request.media_type == "application/csp-report" }
 
@@ -57,8 +57,6 @@ Rails.application.routes.draw do
     resource :cancellation, only: :create
     resource :join_code, only: %i[ show edit update destroy ]
     resource :settings, only: %i[ show update ]
-    resource :subscription, only: %i[ show create ]
-    resource :billing_portal, only: :show
     resource :jira_integration, only: %i[ show create update destroy ]
   end
 
@@ -92,7 +90,6 @@ Rails.application.routes.draw do
   end
 
   get "/signup", to: redirect("/signup/new")
-  get "/landing_page", to: redirect("/")
 
   # Signup flow
   resource :signup, only: %i[ new create ] do
@@ -121,43 +118,15 @@ Rails.application.routes.draw do
   get "hotcellz", to: "hot_cell/health#show"
   get "hotcellz/test", to: "hot_cell/diagnostics#show"
 
-  # SEO
-  get "sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }
   get "favicon.ico", to: redirect("/icon.png")
 
-  # Legal pages
-  get "imprint", to: "legal#imprint", as: :imprint
-  get "privacy_policy", to: "legal#privacy_policy", as: :privacy_policy
-  get "privacy-policy", to: redirect("/privacy_policy")
-  get "privacy", to: redirect("/privacy_policy")
-
-  # Blog
-  get "blog", to: "blog#index", as: :blog
-  get "blog/:id", to: "blog#show", as: :blog_post
-  get "shoutouts", to: "shoutouts#index", as: :shoutouts
-
-  # Alternative pages (SEO)
-  get "alternative/easyretro", to: "alternatives#easyretro", as: :alternative_easyretro
-  get "alternative/parabol", to: "alternatives#parabol", as: :alternative_parabol
-  get "alternative/metroretro", to: "alternatives#metroretro", as: :alternative_metroretro
-  get "alternative/teamretro", to: "alternatives#teamretro", as: :alternative_teamretro
-  get "alternative/quickretro", to: "alternatives#quickretro", as: :alternative_quickretro
-  get "alternative/reetro", to: "alternatives#reetro", as: :alternative_reetro
-  get "alternative/funretro", to: "alternatives#funretro", as: :alternative_funretro
   get "retro/create", to: redirect("/retros/new")
 
   # Admin
   namespace :admin do
     mount MissionControl::Jobs::Engine, at: "/jobs"
     resource :stats, only: :show
-    resource :test_exception, only: :create
-    resources :accounts, only: :edit do
-      resource :billing_waiver, only: [ :create, :destroy ]
-    end
   end
-
-  # Stripe webhooks
-  post "stripe/webhooks", to: "stripe/webhooks#create"
 
   # Authenticate and validate blobs before Active Storage issues a direct-upload URL.
   post "rails/active_storage/direct_uploads", to: "rich_text_uploads#create"

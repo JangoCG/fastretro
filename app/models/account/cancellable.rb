@@ -3,17 +3,12 @@ module Account::Cancellable
 
   included do
     has_one :cancellation, class_name: "Account::Cancellation", dependent: :destroy
-
-    define_callbacks :cancel
-    define_callbacks :reactivate
   end
 
   def cancel(initiated_by: Current.user)
     with_lock do
       if cancellable? && active?
-        run_callbacks :cancel do
-          create_cancellation!(initiated_by: initiated_by)
-        end
+        create_cancellation!(initiated_by: initiated_by)
 
         users.find_each(&:close_remote_connections)
         AccountMailer.cancellation(cancellation).deliver_later
@@ -23,11 +18,7 @@ module Account::Cancellable
 
   def reactivate
     with_lock do
-      if cancelled?
-        run_callbacks :reactivate do
-          cancellation.destroy
-        end
-      end
+      cancellation.destroy if cancelled?
     end
   end
 

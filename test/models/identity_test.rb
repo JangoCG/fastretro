@@ -3,9 +3,6 @@ require "test_helper"
 class IdentityTest < ActiveSupport::TestCase
   include ActionMailer::TestHelper
 
-  # Note: Subscription tests moved to Account model tests
-  # Subscriptions are now Account-based, not Identity-based
-
   test "send_magic_link" do
     identity = identities(:one)
 

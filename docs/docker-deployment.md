@@ -58,11 +58,11 @@ fallback when `BASE_URL` is unset.
 Self-hosted uploads use local disk in `/rails/storage` by default. To use the S3
 configuration in `config/storage.yml`, set `ACTIVE_STORAGE_SERVICE=s3` and supply
 `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET`, and optionally
-`S3_ENDPOINT`. SaaS deployments (`SAAS=true`) retain S3 as their storage service.
+`S3_ENDPOINT`.
 
 Trusted Types diagnostics are report-only. Set `CSP_TRUSTED_TYPES_SAMPLE_RATE`
 to a number from `0` to `1` to select the share of HTML page loads that report;
-self-hosting defaults to `0`, SaaS to `0.01`. Reports go to the local
+the default is `0`. Reports go to the local
 `/trusted_types_reports` collector, which drops the sampled user content before
 logging the sink, script position, and page route.
 
@@ -129,6 +129,11 @@ MAILER_FROM_ADDRESS=support@yourdomain.com
 
 **Important:** AWS SES SMTP credentials are different from your IAM access keys. You need to generate them separately in the AWS SES Console under "SMTP Settings" > "Create SMTP Credentials".
 
+#### Site feedback
+
+Set `SITE_FEEDBACK_EMAIL` to an address you manage to enable the optional site
+feedback form. The form is disabled by default.
+
 #### Multi-tenant mode
 
 By default, when you run the Fast Retro Docker image you'll be limited to creating a single account (although that account can have as many users as you like).
@@ -141,6 +146,14 @@ If you do want to allow multiple accounts to be created in your instance, set `M
 Fast Retro uses Solid Queue for background job processing. By default, jobs run in the same process as the web server. You can control this with:
 
 - `SOLID_QUEUE_IN_PUMA` - jobs run in the app container by default; set to `false` when you run `bin/jobs` separately
+
+## Upgrading
+
+Back up `/rails/storage` before upgrading. Keep the same volume and secret key.
+The container runs `db:prepare` on startup. The self-hosting migration removes
+the obsolete usage counter and empty billing tables. It stops before making
+changes if subscriptions or billing waivers exist. Preserve those records
+separately before proceeding with such an installation.
 
 ## Example
 
@@ -155,6 +168,8 @@ services:
       - "80:80"
       - "443:443"
     environment:
+      - BASE_URL=https://retro.example.com
+      - TLS_DOMAIN=retro.example.com
       - SECRET_KEY_BASE=<the output of bin/rails secret>
       - MAILER_FROM_ADDRESS=retro@example.com
       - SMTP_ADDRESS=email-smtp.eu-central-1.amazonaws.com

@@ -7,7 +7,6 @@ require "rails/all"
 Bundler.require(*Rails.groups)
 
 require_relative "../lib/action_pack/railtie"
-require_relative "../lib/fastretro"
 require_relative "../lib/fastretro/cell"
 
 module Fastretro
@@ -38,7 +37,7 @@ module Fastretro
     # via config/initializers/extensions.rb instead.
     # FastRetro uses a different spelling from the application's Fastretro namespace.
     # Its configuration modules are required explicitly above.
-    config.autoload_lib(ignore: %w[assets tasks rails_ext yabeda middleware fastretro])
+    config.autoload_lib(ignore: %w[assets tasks rails_ext middleware fastretro])
 
     # Enable debug mode for Rails event logging so we get SQL query logs.
     # This was made necessary by the change in https://github.com/rails/rails/pull/55900

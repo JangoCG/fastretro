@@ -32,13 +32,6 @@ class Account::IncineratableTest < ActiveSupport::TestCase
     owner = account.users.create!(name: "Doomed Owner", identity: identities(:other), role: :owner, verified_at: Time.current)
     member = account.users.create!(name: "Doomed Member", identity: identities(:staff), role: :member, verified_at: Time.current)
 
-    account.create_subscription!(
-      stripe_customer_id: "cus_doomed",
-      stripe_subscription_id: "sub_doomed",
-      plan_key: "monthly_v1",
-      status: "active"
-    )
-    account.create_billing_waiver!
     account.create_jira_integration!(
       site_url: "https://doomed.atlassian.net",
       email: "owner@example.com",
@@ -83,8 +76,6 @@ class Account::IncineratableTest < ActiveSupport::TestCase
     assert_not Action.exists?(action.id)
     assert_empty Account::Cancellation.where(account_id: account.id)
     assert_empty Account::JoinCode.where(account_id: account.id)
-    assert_empty Account::Subscription.where(account_id: account.id)
-    assert_empty Account::BillingWaiver.where(account_id: account.id)
     assert_empty Account::JiraIntegration.where(account_id: account.id)
   end
 end
