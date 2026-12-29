@@ -1,6 +1,6 @@
 # MySQL runs without prepared statements, so a value reaches the SQL text as a quoted literal. The
 # sql.active_record notification carries that text to every consumer, and with Rails.event in debug mode
-# (config/application.rb) it reaches the log: in SaaS mode, the structured log line for the request or
+# (config/application.rb) it reaches the log: the structured log line for the request or
 # job, and from there Loki. Sentry breadcrumbs and spans read it too, and a database error can quote a
 # value in its message. SQLite runs with prepared statements and logs the value as a bind,
 # except in bulk inserts, which inline it.

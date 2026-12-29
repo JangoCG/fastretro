@@ -1,8 +1,6 @@
 <% content_for :title, t("retros.new.title") %>
 
 <div class="max-w-7xl mx-auto px-4 py-12">
-  <%= render "retros/near_limit_notice" %>
-
   <%# Navigation Header %>
   <div class="flex items-center justify-between mb-16 border-b-2 border-black pb-4">
     <%= render BackButtonComponent.new(label: t("shared.retros"), href: retros_path) %>

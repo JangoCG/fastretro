@@ -1,36 +1,13 @@
 require "test_helper"
 
 class FastRetro::CellTest < ActiveSupport::TestCase
-  test "SaaS production requires a cell" do
-    FastRetro.stubs(:saas?).returns(true)
-    Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
-    ENV.stubs(:[]).with("HOTCELL_ROOT").returns(nil)
-    ENV.stubs(:[]).with("SECRET_KEY_BASE_DUMMY").returns(nil)
-
-    assert_raises HotCell::ConfigurationError do
-      FastRetro::Cell.root
-    end
-  end
-
-  test "asset builds do not require a running cell" do
-    FastRetro.stubs(:saas?).returns(true)
-    Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
-    ENV.stubs(:[]).with("HOTCELL_ROOT").returns(nil)
-    ENV.stubs(:[]).with("SECRET_KEY_BASE_DUMMY").returns("1")
-
-    assert_nil FastRetro::Cell.root
-  end
-
-  test "SaaS production accepts its configured cell root" do
-    FastRetro.stubs(:saas?).returns(true)
-    Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
+  test "uses the configured cell root" do
     ENV.stubs(:[]).with("HOTCELL_ROOT").returns("/run/hotcell")
 
     assert_equal "/run/hotcell", FastRetro::Cell.root
   end
 
   test "self hosted production can process images without a cell" do
-    FastRetro.stubs(:saas?).returns(false)
     Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
     ENV.stubs(:[]).with("HOTCELL_ROOT").returns(nil)
 

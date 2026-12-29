@@ -24,10 +24,6 @@
         <%= link_to new_user_email_address_path(user_id: @user), class: "group relative inline-flex items-center justify-center px-8 py-3 bg-zinc-900 text-[#F8F5EC] border-[2px] border-zinc-900 font-bold uppercase tracking-widest text-xs hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all" do %>
           <%= t("users.email_addresses.confirmations.invalid_token.change_email") %>
         <% end %>
-
-        <p class="text-[0.7rem] text-zinc-500">
-          <%= t("users.email_addresses.confirmations.invalid_token.need_help") %> <%= mail_to "support@fastretro.app", t("users.email_addresses.confirmations.invalid_token.send_email"), class: "text-zinc-700 underline hover:no-underline" %>
-        </p>
       </div>
     </div>
 

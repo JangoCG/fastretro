@@ -122,8 +122,6 @@ GEM
       hotcell-client (= 0.6.0)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
-    anyway_config (2.9.0)
-      ruby-next-core (~> 1.0)
     ast (2.4.3)
     autotuner (1.1.0)
     aws-eventstream (1.4.1)
@@ -177,7 +175,6 @@ GEM
       reline (>= 0.3.8)
     dotenv (3.2.0)
     drb (2.2.3)
-    dry-initializer (3.2.0)
     ed25519 (1.4.0)
     erb (6.0.7)
     erubi (1.13.1)
@@ -201,14 +198,13 @@ GEM
       raabro (~> 1.4)
     globalid (1.4.0)
       activesupport (>= 6.1)
-    gvltools (0.5.0)
-    herb (0.11.2-aarch64-linux-gnu)
-    herb (0.11.2-aarch64-linux-musl)
-    herb (0.11.2-arm-linux-gnu)
-    herb (0.11.2-arm-linux-musl)
-    herb (0.11.2-arm64-darwin)
-    herb (0.11.2-x86_64-linux-gnu)
-    herb (0.11.2-x86_64-linux-musl)
+    herb (0.11.3-aarch64-linux-gnu)
+    herb (0.11.3-aarch64-linux-musl)
+    herb (0.11.3-arm-linux-gnu)
+    herb (0.11.3-arm-linux-musl)
+    herb (0.11.3-arm64-darwin)
+    herb (0.11.3-x86_64-linux-gnu)
+    herb (0.11.3-x86_64-linux-musl)
     hotcell-client (0.6.0)
       activesupport (>= 7.1)
       hotcell-core (= 0.6.0)
@@ -304,19 +300,19 @@ GEM
     net-ssh (7.3.10)
       logger
     nio4r (2.7.5)
-    nokogiri (1.19.7-aarch64-linux-gnu)
+    nokogiri (1.19.8-aarch64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.7-aarch64-linux-musl)
+    nokogiri (1.19.8-aarch64-linux-musl)
       racc (~> 1.4)
-    nokogiri (1.19.7-arm-linux-gnu)
+    nokogiri (1.19.8-arm-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.7-arm-linux-musl)
+    nokogiri (1.19.8-arm-linux-musl)
       racc (~> 1.4)
-    nokogiri (1.19.7-arm64-darwin)
+    nokogiri (1.19.8-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-gnu)
+    nokogiri (1.19.8-x86_64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-musl)
+    nokogiri (1.19.8-x86_64-linux-musl)
       racc (~> 1.4)
     openssl (4.0.2)
     ostruct (0.6.3)
@@ -328,36 +324,6 @@ GEM
       prettyprint
     prettyprint (0.2.1)
     prism (1.9.0)
-    prometheus-client-mmap (1.7.2)
-      base64
-      bigdecimal
-      logger
-      rb_sys (~> 0.9.130)
-    prometheus-client-mmap (1.7.2-aarch64-linux-gnu)
-      base64
-      bigdecimal
-      logger
-      rb_sys (~> 0.9.130)
-    prometheus-client-mmap (1.7.2-aarch64-linux-musl)
-      base64
-      bigdecimal
-      logger
-      rb_sys (~> 0.9.130)
-    prometheus-client-mmap (1.7.2-arm64-darwin)
-      base64
-      bigdecimal
-      logger
-      rb_sys (~> 0.9.130)
-    prometheus-client-mmap (1.7.2-x86_64-linux-gnu)
-      base64
-      bigdecimal
-      logger
-      rb_sys (~> 0.9.130)
-    prometheus-client-mmap (1.7.2-x86_64-linux-musl)
-      base64
-      bigdecimal
-      logger
-      rb_sys (~> 0.9.130)
     propshaft (1.3.2)
       actionpack (>= 7.0.0)
       activesupport (>= 7.0.0)
@@ -389,12 +355,9 @@ GEM
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
     rainbow (3.1.1)
     rake (13.4.2)
-    rake-compiler-dock (1.12.0)
     rb-fsevent (0.11.2)
     rb-inotify (0.11.1)
       ffi (~> 1.0)
-    rb_sys (0.9.130)
-      rake-compiler-dock (= 1.12.0)
     rbs (4.2.0)
       logger
       prism (>= 1.6.0)
@@ -404,13 +367,10 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    redcarpet (3.6.1)
     regexp_parser (2.13.1)
     reline (0.7.0)
       io-console (~> 0.5)
     rexml (3.4.9)
-    rouge (5.1.0)
-      strscan (~> 3.1)
     rubocop (1.93.0)
       json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
@@ -441,7 +401,6 @@ GEM
       rubocop (>= 1.72)
       rubocop-performance (>= 1.24)
       rubocop-rails (>= 2.30)
-    ruby-next-core (1.2.1)
     ruby-progressbar (1.13.0)
     ruby-vips (2.3.0)
       ffi (~> 1.12)
@@ -461,9 +420,6 @@ GEM
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
       logger
-    sniffer (0.5.0)
-      anyway_config (>= 1.0)
-      dry-initializer (~> 3)
     solid_cable (4.1.0)
       actioncable (>= 7.2)
       activejob (>= 7.2)
@@ -497,10 +453,6 @@ GEM
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
     stringio (3.2.0)
-    stripe (20.1.0)
-      bigdecimal
-      logger
-    strscan (3.1.8)
     tailwindcss-rails (4.6.0)
       railties (>= 7.0.0)
       tailwindcss-ruby (~> 4.0)
@@ -535,7 +487,6 @@ GEM
       actionview (>= 8.0.0)
       bindex (>= 0.4.0)
       railties (>= 8.0.0)
-    webrick (1.9.2)
     websocket (1.2.11)
     websocket-driver (0.9.2)
       base64
@@ -543,39 +494,6 @@ GEM
     websocket-extensions (0.3.0)
     xpath (3.2.0)
       nokogiri (~> 1.8)
-    yabeda (0.16.0)
-      anyway_config (>= 1.0, < 3)
-      concurrent-ruby
-      dry-initializer
-    yabeda-actioncable (0.2.2)
-      actioncable (>= 7.2)
-      activesupport (>= 7.2)
-      railties (>= 7.2)
-      yabeda (~> 0.8)
-    yabeda-activejob (0.6.0)
-      rails (>= 6.1)
-      yabeda (~> 0.6)
-    yabeda-gc (0.4.0)
-      yabeda (~> 0.6)
-    yabeda-hotcell (0.6.0)
-      hotcell-client (= 0.6.0)
-      yabeda (>= 0.12)
-    yabeda-http_requests (0.3.0)
-      anyway_config (>= 1.3, < 3.0)
-      sniffer
-      yabeda
-    yabeda-prometheus-mmap (0.4.0)
-      prometheus-client-mmap
-      yabeda (~> 0.10)
-    yabeda-puma-plugin (0.9.0)
-      json
-      puma
-      yabeda (~> 0.5)
-    yabeda-rails (0.11.0)
-      activesupport
-      anyway_config (>= 1.3, < 3)
-      railties
-      yabeda (~> 0.8)
     zeitwerk (2.8.3)
 
 PLATFORMS
@@ -604,7 +522,6 @@ DEPENDENCIES
   debug
   dotenv
   faraday (~> 2.0)
-  gvltools
   hotwire-spark
   image_processing (~> 2.2)
   importmap-rails
@@ -615,13 +532,10 @@ DEPENDENCIES
   mission_control-jobs
   mocha
   openssl
-  prometheus-client-mmap (~> 1.7)
   propshaft
   prosopite
   puma (>= 5.0)
   rails!
-  redcarpet
-  rouge
   rubocop-rails-omakase
   ruby-vips
   selenium-webdriver
@@ -632,23 +546,12 @@ DEPENDENCIES
   solid_queue
   sqlite3 (>= 2.1)
   stimulus-rails
-  stripe (~> 20.1)
   tailwindcss-rails
   thruster
   turbo-rails
   tzinfo-data
   view_component
   web-console
-  webrick
-  yabeda
-  yabeda-actioncable
-  yabeda-activejob
-  yabeda-gc
-  yabeda-hotcell (= 0.6.0)
-  yabeda-http_requests
-  yabeda-prometheus-mmap
-  yabeda-puma-plugin
-  yabeda-rails
 
 BUNDLED WITH
   4.0.23

@@ -43,9 +43,8 @@ gem "thruster", require: false
 gem "image_processing", "~> 2.2"
 gem "ruby-vips", require: false
 
-# Isolate SaaS attachment processing in an unprivileged sibling container.
+# Optionally isolate attachment processing in an unprivileged sibling container.
 gem "activestorage-hotcell-client", "0.6.0"
-gem "yabeda-hotcell", "0.6.0", require: false
 
 # Store production Active Storage uploads in S3-compatible object storage
 gem "aws-sdk-s3", require: false
@@ -56,32 +55,9 @@ gem "view_component"
 # Modern rich text editor built on Lexical
 gem "lexxy", "~> 1.0"
 
-# Markdown rendering for legal pages
-gem "redcarpet"
-
-# Syntax highlighting for code blocks
-gem "rouge"
-
-gem "stripe", "~> 20.1"
-
 # Error tracking
 gem "sentry-ruby"
 gem "sentry-rails"
-
-# Monitoring (Prometheus metrics, SaaS only at runtime).
-# All require: false — loaded explicitly in config/initializers/yabeda.rb
-# to avoid hooking into ActionCable/ActiveJob during test/CI boot.
-gem "yabeda", require: false
-gem "yabeda-rails", require: false
-gem "yabeda-actioncable", require: false
-gem "yabeda-activejob", require: false
-gem "yabeda-gc", require: false
-gem "yabeda-http_requests", require: false
-gem "yabeda-prometheus-mmap", require: false
-gem "yabeda-puma-plugin", require: false
-gem "prometheus-client-mmap", "~> 1.7", require: false
-gem "webrick", require: false
-gem "gvltools", require: false
 
 # CSV export (required explicitly since Ruby 3.4)
 gem "csv"

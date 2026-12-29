@@ -35,7 +35,7 @@ CI pipeline (`bin/ci`) runs:
 3. Importmap audit
 4. Brakeman (security scan)
 5. Gitleaks (secret detection)
-6. Application tests (SaaS + OSS modes)
+6. Application tests
 7. System tests
 8. Seed tests
 9. JavaScript unit tests (Vitest)
@@ -116,16 +116,12 @@ Database-backed job queue (no Redis):
 - Jobs automatically capture/restore `Current.account`
 - Mission Control::Jobs for monitoring
 
-### SaaS Mode
+### Self-hosting
 
-Toggle SaaS features via:
-- `SAAS=true` environment variable
-- `tmp/saas.txt` file
-
-SaaS mode enables:
-- Usage limits and paywall
-- Subscription management
-- Stripe integration (webhooks at `/stripe/webhooks`)
+A new instance accepts one account by default. Set `MULTI_TENANT=true` to allow
+additional accounts. Each account can invite users and create unlimited retros.
+The standard Docker image processes attachments locally. See
+[Hotcell](docs/hotcell.md) for optional isolation and its separate test suite.
 
 ## Tools
 

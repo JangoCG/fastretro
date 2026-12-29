@@ -1,8 +1,6 @@
 class Retro < ApplicationRecord
   include Retro::JiraExporting
-  include Retro::Limited
 
-  LANDING_PAGE_RETRO_COUNT_CACHE_KEY = "landing_page:retro_count".freeze
   DEFAULT_VOTES_PER_PARTICIPANT = 3
   LAYOUT_MODES = %w[default custom].freeze
   DEFAULT_COLUMN_LAYOUT = [
@@ -29,7 +27,6 @@ class Retro < ApplicationRecord
     numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 20 }
   validate :column_layout_presence
 
-  after_commit :expire_landing_page_retro_count_cache, on: %i[create destroy]
   after_commit :schedule_retention_reminder, if: :completed_phase_after_update?, on: :update
 
   def self.default_column_layout
@@ -52,14 +49,6 @@ class Retro < ApplicationRecord
       used_ids << id
       { "id" => id, "name" => name }
     end
-  end
-
-  def self.cached_global_count
-    Rails.cache.fetch(
-      LANDING_PAGE_RETRO_COUNT_CACHE_KEY,
-      expires_in: 12.hours,
-      race_condition_ttl: 10.minutes
-    ) { count }
   end
 
   def accessible_to?(user)
@@ -279,10 +268,6 @@ class Retro < ApplicationRecord
       return if column_layout.present?
 
       errors.add(:column_layout, "must include at least one column")
-    end
-
-    def expire_landing_page_retro_count_cache
-      Rails.cache.delete(LANDING_PAGE_RETRO_COUNT_CACHE_KEY)
     end
 
     def schedule_retention_reminder

@@ -5,13 +5,9 @@ module Account::Incineratable
 
   included do
     scope :due_for_incineration, -> { joins(:cancellation).where(account_cancellations: { created_at: ...INCINERATION_GRACE_PERIOD.ago }) }
-
-    define_callbacks :incinerate
   end
 
   def incinerate
-    run_callbacks :incinerate do
-      account.destroy
-    end
+    destroy
   end
 end

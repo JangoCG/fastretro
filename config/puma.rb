@@ -36,17 +36,8 @@ plugin :tmp_restart
 
 # Only production configures a queue database, so a local supervisor dies on the missing
 # solid_queue_recurring_tasks and takes Puma down with it.
-unless FastRetro.saas? || Rails.env.local? || ENV["SOLID_QUEUE_IN_PUMA"] == "false"
+unless Rails.env.local? || ENV["SOLID_QUEUE_IN_PUMA"] == "false"
   plugin :solid_queue
-end
-
-# Expose Prometheus metrics (SaaS only).
-# In dev, overridden to http://127.0.0.1:9306/metrics in .mise.toml.
-if FastRetro.saas?
-  control_uri = Rails.env.local? ? "unix://tmp/pumactl.sock" : "auto"
-  activate_control_app control_uri, no_token: true
-  plugin :yabeda
-  plugin :yabeda_prometheus
 end
 
 if Rails.env.local?

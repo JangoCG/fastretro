@@ -1,7 +1,7 @@
 # Fast Retro
 
-This is the source code of [Fast Retro](https://fastretro.app/), a tool which helps remote teams to carry out their [retrospectives](https://www.scrum.org/resources/what-is-a-sprint-retrospective) fast.
-
+Fast Retro helps teams run [retrospectives](https://www.scrum.org/resources/what-is-a-sprint-retrospective) together in real time.
+The hosted service has closed. Fast Retro is available for self-hosting with no usage limits or subscription.
 
 ## Running your own Fast Retro instance
 
@@ -20,8 +20,8 @@ For more flexibility to customize your Fast Retro installation and deploy change
 
 Please see our [Development guide](docs/development.md) for how to get Fast Retro set up for local development.
 
-Rails 8.2 is pinned from the Rails development branch. SaaS attachment processing
-uses an isolated Hotcell container; see the [Hotcell guide](docs/hotcell.md).
+Rails 8.2 is pinned from the Rails development branch. Image processing runs locally by default.
+See the [Hotcell guide](docs/hotcell.md) for optional isolation.
 
 
 ## Contributing

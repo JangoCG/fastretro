@@ -76,7 +76,7 @@ class AutoLinkScrubber < Loofah::Scrubber
 
       links
     rescue Regexp::TimeoutError => error
-      Sentry.capture_exception error if FastRetro.saas?
+      Sentry.capture_exception error if Sentry.initialized?
       []
     end
 

@@ -1,15 +1,7 @@
 require "active_support/core_ext/integer/time"
-require_relative "../../lib/fastretro"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
-
-  # CSP: Allow form submissions to Stripe Checkout and Billing Portal
-  config.x.content_security_policy.form_action = "https://checkout.stripe.com https://billing.stripe.com"
-
-  # CSP: Allow analytics scripts (Umami, Cloudflare)
-  config.x.content_security_policy.script_src = "https://analytics.cengizg.com https://static.cloudflareinsights.com"
-  config.x.content_security_policy.connect_src = "https://analytics.cengizg.com https://cloudflareinsights.com"
 
   # Email provider Settings
   #
@@ -49,11 +41,7 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Store uploaded files in S3-compatible object storage.
-  config.active_storage.service = :s3 if FastRetro.saas?
-  if config.active_storage.service.blank?
-    config.active_storage.service = ENV.fetch("ACTIVE_STORAGE_SERVICE", "local").to_sym
-  end
+  config.active_storage.service = ENV.fetch("ACTIVE_STORAGE_SERVICE", "local").to_sym
 
   # Set DISABLE_SSL=true to disable all SSL options, rather than specify each individually
   ssl_enabled = "true" unless ENV["DISABLE_SSL"] == "true"
@@ -92,7 +80,7 @@ Rails.application.configure do
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
-  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "fastretro.app"), protocol: "https" }
+  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "localhost"), protocol: "https" }
 
   if base_url = ENV["BASE_URL"].presence
     uri = URI.parse(base_url)
@@ -103,9 +91,6 @@ Rails.application.configure do
     config.action_mailer.default_url_options = url_options
   end
 
-  if FastRetro.saas?
-    config.x.content_security_policy.trusted_types_sample_rate = 0.01
-  end
   config.x.content_security_policy.trusted_types_report_uri = "/trusted_types_reports"
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to

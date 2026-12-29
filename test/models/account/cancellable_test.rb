@@ -21,24 +21,6 @@ class Account::CancellableTest < ActiveSupport::TestCase
     assert_equal @user, @account.cancellation.initiated_by
   end
 
-  test "cancel enqueues Stripe subscription cancellation in SaaS mode" do
-    original = FastRetro.saas?
-    FastRetro.stubs(:saas?).returns(true)
-    @account.create_subscription!(
-      stripe_customer_id: "cus_test_cancel",
-      stripe_subscription_id: "sub_test_cancel",
-      plan_key: "monthly_v1",
-      status: "active"
-    )
-
-    assert_enqueued_with(job: Account::CancelSubscriptionJob, args: [ "sub_test_cancel" ]) do
-      @account.cancel(initiated_by: @user)
-    end
-  ensure
-    FastRetro.unstub(:saas?)
-    assert_equal original, FastRetro.saas?
-  end
-
   test "cancel does nothing if already cancelled" do
     @account.cancel(initiated_by: @user)
 

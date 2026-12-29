@@ -28,9 +28,6 @@
                 <ul class="list-disc list-inside space-y-1 text-sm text-zinc-800">
                   <li><%= t("account.settings.cancellation.closed_immediately_html", name: Current.account.name) %></li>
                   <li><%= t("account.settings.cancellation.users_lose_access") %></li>
-                  <% if Current.account.subscribed? && Current.account.subscription.active? %>
-                    <li><%= t("account.settings.cancellation.subscription_canceled") %></li>
-                  <% end %>
                   <li><%= t("account.settings.cancellation.permanently_deleted") %></li>
                 </ul>
               </div>

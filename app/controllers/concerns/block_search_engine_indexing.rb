@@ -7,12 +7,6 @@ module BlockSearchEngineIndexing
     after_action :block_search_engine_indexing
   end
 
-  class_methods do
-    def allow_search_engine_indexing(**options)
-      skip_after_action :block_search_engine_indexing, **options
-    end
-  end
-
   private
     def block_search_engine_indexing
       headers["X-Robots-Tag"] = "none"

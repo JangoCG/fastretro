@@ -1,5 +1,6 @@
 class SiteFeedbacksController < ApplicationController
   disallow_account_scope
+  before_action :require_feedback_address
   allow_unauthenticated_access
   rate_limit to: 5, within: 10.minutes, only: :create, with: -> { redirect_to new_site_feedback_path, alert: t("flash.too_many_submissions") }
 
@@ -30,4 +31,9 @@ class SiteFeedbacksController < ApplicationController
 
     redirect_to new_site_feedback_path, notice: t("flash.feedback_thanks")
   end
+
+  private
+    def require_feedback_address
+      head :not_found unless SiteFeedbackMailer.configured?
+    end
 end

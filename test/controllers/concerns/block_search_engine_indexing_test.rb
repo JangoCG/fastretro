@@ -18,12 +18,12 @@ class BlockSearchEngineIndexingTest < ActionDispatch::IntegrationTest
     assert_equal "none", response.headers["X-Robots-Tag"]
   end
 
-  test "does not set X-Robots-Tag header on public SEO pages" do
+  test "keeps the login page at the root out of search results" do
     untenanted do
       get root_path
     end
 
     assert_response :success
-    assert_nil response.headers["X-Robots-Tag"]
+    assert_equal "none", response.headers["X-Robots-Tag"]
   end
 end

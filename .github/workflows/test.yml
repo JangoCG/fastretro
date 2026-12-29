@@ -1,11 +1,9 @@
 name: Test
 
 on:
-  workflow_call:
-    inputs:
-      saas:
-        type: boolean
-        required: true
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -17,7 +15,6 @@ jobs:
 
     env:
       RAILS_ENV: test
-      ${{ inputs.saas && 'SAAS' || 'SAAS_DISABLED' }}: ${{ inputs.saas && '1' || '' }}
 
     steps:
       - name: Install system packages
@@ -37,16 +34,11 @@ jobs:
         run: bin/rails db:test:prepare test
 
       - name: Test Hotcell image processing
-        if: inputs.saas
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y libvips-dev mupdf-tools ffmpeg
           BUNDLE_GEMFILE=hotcell/Gemfile bundle install
           hotcell/bin/test
-
-      - name: Test Hotcell deployment and rollback
-        if: inputs.saas
-        run: hotcell/test/check-test
 
       - name: Run system tests
         env:
@@ -57,7 +49,7 @@ jobs:
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: screenshots-${{ inputs.saas && 'saas' || 'oss' }}
+          name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots
           if-no-files-found: ignore
 

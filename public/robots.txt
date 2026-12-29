@@ -1,27 +1,2 @@
-# https://www.robotstxt.org/robotstxt.html
-
 User-agent: *
-Allow: /
-
-# Sitemap
-Sitemap: https://fastretro.app/sitemap.xml
-
-# Disallow admin and internal routes
-Disallow: /admin/
-Disallow: /account/
-Disallow: /my/
-Disallow: /stripe/
-Disallow: /checkout
-Disallow: /portal
-Disallow: /up
-
-# Disallow auth pages
-Disallow: /session
-Disallow: /signup
-
-# Disallow redirect source URLs
-Disallow: /landing_page
-Disallow: /privacy-policy
-Disallow: /privacy
-Disallow: /retro/create
-Disallow: /favicon.ico
+Disallow: /

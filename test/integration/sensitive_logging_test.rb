@@ -33,7 +33,7 @@ class SensitiveLoggingTest < ActionDispatch::IntegrationTest
       BootRedactionMailer.probe.deliver_now
       puts JSON.generate(captured)
     RUBY
-    output, status = Open3.capture2e({ "RAILS_ENV" => "test", "SAAS" => "false", "DATABASE_URL" => "sqlite3::memory:",
+    output, status = Open3.capture2e({ "RAILS_ENV" => "test", "DATABASE_URL" => "sqlite3::memory:",
       "SKIP_TELEMETRY" => "true", "SENTRY_DSN" => nil, "DISABLE_BOOTSNAP" => "1" },
       RbConfig.ruby, "-e", script, chdir: Rails.root)
 

@@ -10,14 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_20_154000) do
-  create_table "account_billing_waivers", force: :cascade do |t|
-    t.integer "account_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_account_billing_waivers_on_account_id", unique: true
-  end
-
+ActiveRecord::Schema[8.2].define(version: 2026_12_28_120000) do
   create_table "account_cancellations", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "initiated_by_id", null: false
@@ -55,27 +48,10 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_20_154000) do
     t.index ["code"], name: "index_account_join_codes_on_code", unique: true
   end
 
-  create_table "account_subscriptions", force: :cascade do |t|
-    t.integer "account_id", null: false
-    t.datetime "cancel_at"
-    t.datetime "created_at", null: false
-    t.datetime "current_period_end"
-    t.integer "next_amount_due_in_cents"
-    t.string "plan_key"
-    t.string "status"
-    t.string "stripe_customer_id"
-    t.string "stripe_subscription_id"
-    t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_account_subscriptions_on_account_id"
-    t.index ["stripe_customer_id"], name: "index_account_subscriptions_on_stripe_customer_id", unique: true
-    t.index ["stripe_subscription_id"], name: "index_account_subscriptions_on_stripe_subscription_id", unique: true
-  end
-
   create_table "accounts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "external_account_id", null: false
     t.string "name", null: false
-    t.integer "retros_count", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["external_account_id"], name: "index_accounts_on_external_account_id", unique: true
   end
@@ -262,12 +238,10 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_20_154000) do
     t.index ["voteable_type", "voteable_id"], name: "index_votes_on_voteable"
   end
 
-  add_foreign_key "account_billing_waivers", "accounts"
   add_foreign_key "account_cancellations", "accounts"
   add_foreign_key "account_cancellations", "users", column: "initiated_by_id"
   add_foreign_key "account_jira_integrations", "accounts"
   add_foreign_key "account_join_codes", "accounts"
-  add_foreign_key "account_subscriptions", "accounts"
   add_foreign_key "actions", "retros"
   add_foreign_key "actions", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

@@ -4,15 +4,15 @@ require "open3"
 class ProductionHostAuthorizationTest < ActiveSupport::TestCase
   test "production rejects untrusted hosts and forwarded hosts while allowing the healthcheck" do
     requests = [
-      { host: "fastretro.app", path: "/missing-page", status: 404 },
-      { host: "fastretro.app", forwarded_host: "fastretro.app", path: "/missing-page", status: 404 },
+      { host: "localhost", path: "/missing-page", status: 404 },
+      { host: "localhost", forwarded_host: "localhost", path: "/missing-page", status: 404 },
       { host: "attacker.example", path: "/missing-page", status: 403 },
-      { host: "subdomain.fastretro.app", path: "/missing-page", status: 403 },
-      { host: "fastretro.app.attacker.example", path: "/missing-page", status: 403 },
-      { host: "attacker.example", forwarded_host: "fastretro.app", path: "/missing-page", status: 403 },
-      { host: "fastretro.app", forwarded_host: "attacker.example", path: "/iupjournals/index.php/esj", status: 403 },
-      { host: "fastretro.app", forwarded_host: 'foo"><script>alert(document.domain)</script><x=".com', path: "/iupjournals/index.php/esj", status: 403 },
-      { host: "fastretro.app", forwarded_host: "fastretro.app, attacker.example", path: "/missing-page", status: 403 },
+      { host: "subdomain.localhost", path: "/missing-page", status: 403 },
+      { host: "localhost.attacker.example", path: "/missing-page", status: 403 },
+      { host: "attacker.example", forwarded_host: "localhost", path: "/missing-page", status: 403 },
+      { host: "localhost", forwarded_host: "attacker.example", path: "/iupjournals/index.php/esj", status: 403 },
+      { host: "localhost", forwarded_host: 'foo"><script>alert(document.domain)</script><x=".com', path: "/iupjournals/index.php/esj", status: 403 },
+      { host: "localhost", forwarded_host: "localhost, attacker.example", path: "/missing-page", status: 403 },
       { host: "127.0.0.1", path: "/up", status: 200 },
       { host: "127.0.0.1", path: "/up", method: "head", status: 200 },
       { host: "127.0.0.1", path: "/up/missing-page", status: 403 }
@@ -25,35 +25,33 @@ class ProductionHostAuthorizationTest < ActiveSupport::TestCase
     assert_production_responses [
       { host: "retro.example.org", path: "/missing-page", status: 404 },
       { host: "retro.example.org", forwarded_host: "retro.example.org", path: "/missing-page", status: 404 },
-      { host: "fastretro.app", path: "/missing-page", status: 403 }
+      { host: "localhost", path: "/missing-page", status: 403 }
     ], app_host: "retro.example.org"
   end
 
   test "static files without fingerprints expire from caches after five minutes" do
     assert_production_responses [
-      { host: "fastretro.app", path: "/error.css", status: 200, cache_control: "public, max-age=300" },
-      { host: "fastretro.app", path: "/404.html", status: 200, cache_control: "public, max-age=300" }
+      { host: "localhost", path: "/error.css", status: 200, cache_control: "public, max-age=300" },
+      { host: "localhost", path: "/404.html", status: 200, cache_control: "public, max-age=300" }
     ]
   end
 
   test "BASE_URL configures self hosted links and the allowed host with a nonstandard port" do
     assert_production_responses [
       { host: "retro.example.org:8443", path: "/missing-page", status: 404 },
-      { host: "fastretro.app", path: "/missing-page", status: 403 }
-    ], environment: { "SAAS" => "false", "BASE_URL" => "https://retro.example.org:8443" },
+      { host: "localhost", path: "/missing-page", status: 403 }
+    ], environment: { "BASE_URL" => "https://retro.example.org:8443" },
       configuration: { "storage" => "local", "session_url" => "https://retro.example.org:8443/session/new",
                        "mailer_url_options" => { "host" => "retro.example.org", "protocol" => "https", "port" => 8443 } }
   end
 
-  test "self hosting can select S3 and SaaS retains its S3 storage" do
-    [ { "SAAS" => "false", "ACTIVE_STORAGE_SERVICE" => "s3" }, { "SAAS" => "true" } ].each do |environment|
-      assert_production_responses [], environment: environment, configuration: { "storage" => "s3" }
-    end
+  test "self hosting can select S3" do
+    assert_production_responses [], environment: { "ACTIVE_STORAGE_SERVICE" => "s3" }, configuration: { "storage" => "s3" }
   end
 
   test "Trusted Types sampling is wired into production responses and can be disabled" do
     [ [ "1", "require-trusted-types-for 'script'; report-uri /trusted_types_reports" ], [ "0", nil ] ].each do |rate, policy|
-      assert_production_responses [ { host: "fastretro.app", path: "/up", status: 200, trusted_types: policy } ],
+      assert_production_responses [ { host: "localhost", path: "/up", status: 200, trusted_types: policy } ],
         environment: { "CSP_TRUSTED_TYPES_SAMPLE_RATE" => rate }
     end
   end
@@ -85,7 +83,7 @@ class ProductionHostAuthorizationTest < ActiveSupport::TestCase
   private
     def assert_production_responses(requests, app_host: nil, environment: {}, configuration: {})
       environment = {
-        "SAAS" => "false", "BASE_URL" => nil, "ACTIVE_STORAGE_SERVICE" => nil,
+        "BASE_URL" => nil, "ACTIVE_STORAGE_SERVICE" => nil,
         "ASSUME_SSL" => nil, "FORCE_SSL" => nil,
         "RAILS_ENV" => "production", "APP_HOST" => app_host, "DISABLE_SSL" => nil,
         "SECRET_KEY_BASE_DUMMY" => "1", "SKIP_TELEMETRY" => "true", "RAILS_LOG_LEVEL" => "fatal",
